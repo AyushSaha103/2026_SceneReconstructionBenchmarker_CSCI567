@@ -55,6 +55,7 @@ Create `Helpers/point_cloud_alignment_and_chamfer_comparator.py` with module `Po
   - Take two point clouds already aligned in the same frame via `alignSourcePointCloudToReferenceWithSvd`.
   - Compute symmetric nearest-neighbor distances (e.g., `compute_point_cloud_distance` in both directions: `first -> second` and `second -> first`).
   - Return the combined scalar `float` Chamfer Distance score.
+  - you actually have some freedom to design the comparison metrics for point cloud comparison
 
 ### 6. Update the 3D Viewer for Multi-Extrinsic Visualization
 Update `Helpers/point_cloud_and_camera_trajectory_viewer.py` (`PointCloudAndCameraTrajectoryViewer`):
@@ -65,7 +66,7 @@ Update `Helpers/point_cloud_and_camera_trajectory_viewer.py` (`PointCloudAndCame
   - Update `run_yolo_depth_point_cloud_reconstruction.py` (e.g., pass `[ORIGIN_EXTRINSIC]`) so the existing YOLO pipeline keeps working with the updated method signature.
 
 ### 7. Manually Create a System Architecture Diagram
-Hand-draw a simple architecture diagram image (do not auto-generate) following [Docs/architecture_diagram_conventions.md](../Docs/architecture_diagram_conventions.md) (reference: [Docs/current_codebase_architecture_diagram.png](../Docs/current_codebase_architecture_diagram.png)):
+Hand-draw a simple architecture diagram image following [Docs/architecture_diagram_conventions.md](../Docs/architecture_diagram_conventions.md) (reference: [Docs/current_codebase_architecture_diagram.png](../Docs/current_codebase_architecture_diagram.png)):
 - **Scope**: Include both existing modules (`YoloDepthPointCloudReconstructor`, `PointCloudAndCameraTrajectoryViewer`, `ConcatenatedVideoFrameViewer`, driver script) and your new modules (`ConstantIntervalVideoFrameSampler`, `VggtBatchSceneReconstructor`, `PointCloudAlignmentAndChamferComparator`).
 - **Live walkthrough (no notes)**: Be able to explain what each module/function does, what objects flow between them, and how the evaluator and visualizer fit together.
 - **Live Q&A**: Expect questions on your data structures and math (e.g., projecting RGB + depth to 3D via intrinsics/extrinsics, aligning VGGT point clouds via SVD, and computing Chamfer Distance).
