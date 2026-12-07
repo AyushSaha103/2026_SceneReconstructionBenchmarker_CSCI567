@@ -1,0 +1,30 @@
+{
+  "device": {
+    "manufacturer": "Dell",
+    "model": "Integrated Laptop Webcam",
+    "lens_type": "Standard fixed-focus webcam",
+    "zoom_ratio": 1.0,
+    "sensor_aspect_ratio": "4:3",
+    "distortion_model": "rectified_pinhole",
+    "distortion_coefficients": [0.0, 0.0, 0.0, 0.0, 0.0],
+    "notes": "Estimated pinhole intrinsics for Dell laptop integrated webcam at 640x480 (~60 deg horizontal FOV)."
+  },
+  "full_resolution": {
+    "width": 640,
+    "height": 480,
+    "fx": 554.256258,
+    "fy": 554.256258,
+    "cx": 320.0,
+    "cy": 240.0,
+    "K": [
+      [554.256258, 0.0, 320.0],
+      [0.0, 554.256258, 240.0],
+      [0.0, 0.0, 1.0]
+    ],
+    "fov": {
+      "hfov_degrees": 60.0,
+      "vfov_degrees": 46.83,
+      "dfov_degrees": 71.75
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "device": {
+    "manufacturer": "Google",
+    "model": "Pixel 6",
+    "lens_type": "Ultra-Wide / 0.7x zoom crop",
+    "zoom_ratio": 0.7,
+    "focal_length_35mm_equivalent_mm": 17.0,
+    "sensor_aspect_ratio": "16:9",
+    "distortion_model": "rectified_pinhole",
+    "distortion_coefficients": [0.0, 0.0, 0.0, 0.0, 0.0],
+    "notes": "Filmed on Google Pixel 6 at 0.7x zoom. Real-time lens barrel distortion and electronic image stabilization (EIS) rectification are applied in hardware by the Google Tensor ISP during recording."
+  },
+  "full_resolution": {
+    "width": 1920,
+    "height": 1080,
+    "fx": 906.6667,
+    "fy": 906.6667,
+    "cx": 960.0,
+    "cy": 540.0,
+    "K": [
+      [906.6667, 0.0, 960.0],
+      [0.0, 906.6667, 540.0],
+      [0.0, 0.0, 1.0]
+    ],
+    "fov": {
+      "hfov_degrees": 93.28,
+      "vfov_degrees": 61.46,
+      "dfov_degrees": 100.83
+    }
+  },
+  "downscaled_0.2x": {
+    "scale": 0.2,
+    "width": 384,
+    "height": 216,
+    "fx": 181.3333,
+    "fy": 181.3333,
+    "cx": 192.0,
+    "cy": 108.0,
+    "K": [
+      [181.3333, 0.0, 192.0],
+      [0.0, 181.3333, 108.0],
+      [0.0, 0.0, 1.0]
+    ],
+    "fov": {
+      "hfov_degrees": 93.28,
+      "vfov_degrees": 61.46,
+      "dfov_degrees": 100.83
+    }
+  }
+}

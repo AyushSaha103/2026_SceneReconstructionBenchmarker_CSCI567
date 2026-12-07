@@ -1,0 +1,59 @@
+================================================================================
+CAMERA INTRINSICS ESTIMATION REPORT: Google Pixel (0.7x Zoom)
+================================================================================
+
+Device Information:
+- Manufacturer: Google
+- Model: Pixel 6 (retrieved from MP4 container metadata atom)
+- Sensor Type: Ultra-Wide (Sony IMX386 / 0.7x software zoom framing)
+- Native 1.0x wide lens: 24.0mm - 24.5mm equivalent
+- 0.7x zoom factor: ~16.8mm - 17.0mm 35mm-equivalent focal length
+- Aspect Ratio: 16:9 (1920x1080)
+- Lens Distortion: Pre-rectified by Google Tensor ISP hardware (rectilinear pinhole)
+
+--------------------------------------------------------------------------------
+1. FULL RESOLUTION (1920 x 1080)
+--------------------------------------------------------------------------------
+Focal Length:
+  fx = 906.667 px
+  fy = 906.667 px
+
+Principal Point:
+  cx = 960.000 px
+  cy = 540.000 px
+
+Intrinsic Matrix K (1920 x 1080):
+  [ 906.6667,    0.0000,  960.0000 ]
+  [   0.0000,  906.6667,  540.0000 ]
+  [   0.0000,    0.0000,    1.0000 ]
+
+Field of View:
+  Horizontal FOV (HFOV): 93.28 deg
+  Vertical FOV   (VFOV): 61.46 deg
+  Diagonal FOV   (DFOV): 100.83 deg
+
+Distortion Coefficients [k1, k2, p1, p2, k3]:
+  [ 0.0, 0.0, 0.0, 0.0, 0.0 ]
+
+--------------------------------------------------------------------------------
+2. DOWNSCALED RESOLUTION (0.2x Scale: 384 x 216)
+--------------------------------------------------------------------------------
+Focal Length:
+  fx_0.2 = 181.333 px
+  fy_0.2 = 181.333 px
+
+Principal Point:
+  cx_0.2 = 192.000 px
+  cy_0.2 = 108.000 px
+
+Intrinsic Matrix K (384 x 216):
+  [ 181.3333,    0.0000,  192.0000 ]
+  [   0.0000,  181.3333,  108.0000 ]
+  [   0.0000,    0.0000,    1.0000 ]
+
+Field of View:
+  Horizontal FOV (HFOV): 93.28 deg
+  Vertical FOV   (VFOV): 61.46 deg
+  Diagonal FOV   (DFOV): 100.83 deg
+
+================================================================================
