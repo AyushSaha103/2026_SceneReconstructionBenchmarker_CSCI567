@@ -14,11 +14,9 @@ import numpy as np
 import open3d as o3d
 from ultralytics import YOLO
 
-from Helpers import (
-    ConcatenatedVideoFrameViewer,
-    PointCloudAndCameraTrajectoryViewer,
-    YoloDepthPointCloudReconstructor,
-)
+from Helpers.concatenated_video_frame_viewer import ConcatenatedVideoFrameViewer
+from Helpers.point_cloud_and_camera_trajectory_viewer import PointCloudAndCameraTrajectoryViewer
+from Helpers.yolo_depth_point_cloud_reconstructor import YoloDepthPointCloudReconstructor
 
 # --- Global Configuration Parameters (No CLI Args) ---
 BASE_DIR = Path(__file__).resolve().parent

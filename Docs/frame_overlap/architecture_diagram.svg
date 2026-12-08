@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2600" height="1300" viewBox="0 0 2600 1300">
+  <title>Frame overlap sampling architecture</title>
+  <desc>Exact method stacks and returned data, with arrows directed from callee to caller. Yellow marks core functions.</desc>
+  <defs>
+    <marker id="tealArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#087f8c"/></marker>
+    <marker id="blueArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#3155a4"/></marker>
+  </defs>
+  <rect width="2600" height="1300" fill="#f7fafe"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#172337">
+    <text x="1300" y="65" font-size="38" font-weight="bold">Frame overlap sampling architecture</text>
+    <text x="1300" y="118" font-size="23">Exact method stacks · Arrows: callee → caller · Yellow: core function</text>
+  </g>
+
+  <g stroke="#087f8c" stroke-width="3">
+    <rect x="300" y="200" width="620" height="100" fill="#087f8c"/>
+    <rect x="300" y="300" width="620" height="90" fill="#fff2be"/>
+    <rect x="300" y="390" width="620" height="90" fill="#fff2be"/>
+    <rect x="300" y="480" width="620" height="90" fill="#fff2be"/>
+    <rect x="300" y="570" width="620" height="90" fill="white"/>
+  </g>
+  <g font-family="Arial, sans-serif" text-anchor="middle">
+    <text x="610" y="240" font-size="26" font-weight="bold" fill="white">FrameAreaOverlapEstimator</text>
+    <text x="610" y="275" font-size="18" fill="white">Helpers/frame_area_overlap_estimator.py</text>
+    <g font-size="22" fill="#172337">
+      <text x="610" y="353">estimateFrameOverlapFromHomography()</text>
+      <text x="610" y="443">estimateOverlapFromCorrespondences()</text>
+      <text x="610" y="533">estimateCandidateOverlap()</text>
+      <text x="610" y="623">resetKeyframe()</text>
+    </g>
+  </g>
+
+  <g stroke="#3155a4" stroke-width="3">
+    <rect x="1180" y="380" width="620" height="100" fill="#3155a4"/>
+    <rect x="1180" y="480" width="620" height="100" fill="#fff2be"/>
+    <rect x="1180" y="580" width="620" height="100" fill="white"/>
+    <rect x="1180" y="680" width="620" height="100" fill="white"/>
+    <rect x="1180" y="780" width="620" height="100" fill="#fff2be"/>
+  </g>
+  <g font-family="Arial, sans-serif" text-anchor="middle">
+    <text x="1490" y="420" font-size="26" font-weight="bold" fill="white">FrameOverlapVideoSampler</text>
+    <text x="1490" y="455" font-size="18" fill="white">Helpers/frame_overlap_video_sampler.py</text>
+    <g font-size="22" fill="#172337">
+      <text x="1490" y="538">selectVideoFramesAtTargetOverlap()</text>
+      <text x="1490" y="638">encodeSelectedVideoFrames()</text>
+      <text x="1490" y="738">verifyEncodedVideo()</text>
+      <text x="1490" y="838">sampleVideoFramesAtTargetOverlap()</text>
+    </g>
+  </g>
+
+  <g stroke="#243247" stroke-width="3">
+    <rect x="2000" y="1040" width="550" height="90" fill="#243247"/>
+    <rect x="2000" y="1130" width="550" height="90" fill="#fff2be"/>
+  </g>
+  <g font-family="Arial, sans-serif" text-anchor="middle">
+    <text x="2275" y="1078" font-size="25" font-weight="bold" fill="white">Frame overlap driver</text>
+    <text x="2275" y="1110" font-size="18" fill="white">run_frame_overlap_video_sampling.py</text>
+    <text x="2275" y="1183" font-size="23" fill="#172337">runFrameOverlapVideoSampling()</text>
+  </g>
+
+  <g fill="none" stroke="#087f8c" stroke-width="3" marker-end="url(#tealArrow)">
+    <path d="M300,345 H200 V415 H300"/>
+    <path d="M300,455 H55 V525 H300"/>
+    <path d="M920,525 H1035 V530 H1180"/>
+    <path d="M920,615 H980 V665 H1130 V560 H1180"/>
+  </g>
+  <g font-family="Arial, sans-serif" fill="#087f8c" text-anchor="middle" font-size="19">
+    <text x="110" y="378">overlapFraction</text>
+    <text x="165" y="500">overlapEstimate</text>
+    <text x="1045" y="500">overlapEstimate</text>
+    <text x="1030" y="700" font-size="17">keyframeFeaturePoints [updated]</text>
+  </g>
+  <g fill="none" stroke="#3155a4" stroke-width="3" marker-end="url(#blueArrow)">
+    <path d="M1800,515 H2480 V870 H1800"/>
+    <path d="M1800,630 H2250 V840 H1800"/>
+    <path d="M1800,730 H2020 V810 H1800"/>
+    <path d="M1490,880 V1030 H1950 V1175 H2000"/>
+  </g>
+  <g font-family="Arial, sans-serif" fill="#3155a4" text-anchor="middle" font-size="20">
+    <text x="2320" y="565">selectedFrames [iterator]</text>
+    <text x="2110" y="672">encodedCodec</text>
+    <text x="2110" y="702" font-size="17">selectionRecords [populated]</text>
+    <text x="1920" y="772">verification</text>
+    <text x="1720" y="952">samplingResult</text>
+    <text x="1720" y="980" font-size="19">[outputVideoFilePath, metadataFilePath,</text>
+    <text x="1720" y="1006" font-size="19">selectedFrameCount]</text>
+  </g>
+  <g font-family="Arial, sans-serif" fill="#475569">
+    <text x="300" y="945" font-size="24" font-weight="bold">Retained reference area, measured on a uniform grid</text>
+    <text x="300" y="990" font-size="22">Feature support affects fit reliability; it does not set the overlap.</text>
+    <text x="300" y="1035" font-size="22">Unknown fit → marked segment reset, not zero overlap.</text>
+    <text x="300" y="1140" font-size="20">Synthetic demo and tests use a separate input generator.</text>
+    <text x="300" y="1175" font-size="20">General 3D covisibility requires independent depth/pose validation.</text>
+  </g>
+</svg>

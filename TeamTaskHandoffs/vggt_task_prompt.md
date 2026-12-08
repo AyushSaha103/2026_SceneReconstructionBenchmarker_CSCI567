@@ -3,7 +3,7 @@
 ## Resources & Context
 - **Dataset**: Sample videos and per-scene `camera_intrinsics.json` files are in this [Google Drive folder](https://drive.google.com/drive/folders/1ciP1mdhrqq-Wps2RhcQJbe6XjiUaewAZ?usp=sharing), which you can place into the `Inputs/` folder.
 - **CLEAN CODE CONVENTIONS**: STRICTLY FOLLOW [Docs/clean_code_structure_and_naming_conventions.md](../Docs/clean_code_structure_and_naming_conventions.md) (`Helpers/<snake_case>.py` matching `PascalCase` module classes, specific `camelCase` function/variable names, and loading models/configs explicitly once at startup).
-- **Currently**: Connor is setting up a tool `<moduleName>.<funcName>(videoMp4FilePath)` -> `adjustedVideoObject` to generate videos with varying consecutive frame-area overlap. Your pipeline will soon be benchmarked on those adjusted videos.
+- **Overlap input contract**: `FrameOverlapVideoSampler.sampleVideoFramesAtTargetOverlap(...)` now returns a dictionary containing `outputVideoFilePath`, `metadataFilePath`, and `selectedFrameCount` (plus `cameraIntrinsicsFilePath` when supplied). See [Docs/frame_overlap/README.md](../Docs/frame_overlap/README.md). Preserve **every** frame of its output MP4: set this task's constant-interval sampler to the encoded FPS so `frameStep = 1`, or decode all frames directly. Further skipping changes adjacent overlap. Use metadata to avoid batches spanning segment resets and to inspect outside-tolerance selections. Adjacent overlap does not establish all-pairs overlap within a batch.
 - **Compute Constraint**: Run VGGT on **CPU** using consecutive batches of **10 frames** (`batchSize = 10`) to keep CPU runtime feasible. [If 10 is infeasible for your CPU, you may use whatever maximum amount is.]
 
 ---
