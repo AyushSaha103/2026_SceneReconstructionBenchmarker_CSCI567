@@ -5,7 +5,7 @@ Infers dense depth maps with Ultralytics YOLO Depth Nano (`Models/yolo26n-depth.
 ## Files
 - `run_yolo_depth_point_cloud_reconstruction.py` — Main runnable driver script (`openConfiguredVideoCaptureSource` and `runYoloDepthPointCloudReconstruction`).
 - `Helpers/yolo_depth_point_cloud_reconstructor.py` — `YoloDepthPointCloudReconstructor` (`inferYoloDepthMapFromRgbFrame`, `projectRgbdFrameToPointCloud`, `colorizeDepthMapToBgrHeatmap`).
-- `Helpers/point_cloud_and_camera_trajectory_viewer.py` — `PointCloudAndCameraTrajectoryViewer` exposing `updatePointCloudAndCameraPose(pointCloud, cameraExtrinsicMatrix=None)` with camera frustum, trajectory trail, and horizontal `X–Z` ground grid.
+- `Helpers/point_cloud_and_camera_trajectory_viewer.py` — `PointCloudAndCameraTrajectoryViewer` exposing `updatePointCloudAndCameraPoses(pointCloud, cameraExtrinsicMatrices=None)`: the point cloud in its own world coordinates, one camera frustum per `4x4` camera-to-world matrix, a trajectory trail through the camera centres, and a horizontal `X–Z` ground grid.
 - `Helpers/point_cloud_alignment_and_chamfer_comparator.py` — `PointCloudAlignmentAndChamferComparator`: `alignSourcePointCloudToReferenceWithSvd` (scale + rotation + translation via scaled ICP with Umeyama SVD, no point correspondences needed), `computeChamferDistanceBetweenPointClouds`, and `computeAccuracyCompletenessAndChamferMetrics`.
 - `Helpers/concatenated_video_frame_viewer.py` — Concurrent horizontally concatenated video stream viewer (`ConcatenatedVideoFrameViewer`).
 - `Models/yolo26n-depth.pt` — Ultralytics YOLO Depth Nano checkpoint.

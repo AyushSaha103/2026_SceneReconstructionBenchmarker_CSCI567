@@ -1,4 +1,4 @@
-"""Open3D viewer for live 3D point clouds, camera frustum, trajectory trail, and ground grid."""
+"""Open3D viewer for live 3D point clouds, camera frustums, trajectory trail, and ground grid."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import open3d as o3d
 
 
 class PointCloudAndCameraTrajectoryViewer:
-    """Non-blocking Open3D viewer keeping the latest point cloud, camera frustum, and trail visible."""
+    """Non-blocking Open3D viewer keeping the latest point cloud, camera frustums, and trail visible."""
 
     def __init__(self, windowTitle: str = "Live 3D Depth — Point Cloud & Trajectory Viewer", windowWidth: int = 1280, windowHeight: int = 720) -> None:
         self._visualizer = o3d.visualization.Visualizer()
@@ -19,8 +19,7 @@ class PointCloudAndCameraTrajectoryViewer:
             renderOption.background_color, renderOption.point_size = np.array([0.06, 0.07, 0.09], dtype=np.float64), 2.5
 
         self._pointCloud = o3d.geometry.PointCloud()
-        self._cameraFrustum = self.buildCameraFrustumWireframe()
-        self._trajectoryPoints: list[list[float]] = []
+        self._cameraFrustums = o3d.geometry.LineSet()
         self._trajectoryLines = o3d.geometry.LineSet()
         self._originAxes = o3d.geometry.TriangleMesh.create_coordinate_frame(size=0.25)
         self._groundGrid = self.buildHorizontalGroundGrid()
@@ -66,7 +65,7 @@ class PointCloudAndCameraTrajectoryViewer:
         return groundGrid
 
     def _initializeViewerScene(self, pointCoordinates: np.ndarray) -> None:
-        for geometryIndex, geometryItem in enumerate((self._pointCloud, self._cameraFrustum, self._trajectoryLines, self._originAxes, self._groundGrid)):
+        for geometryIndex, geometryItem in enumerate((self._pointCloud, self._cameraFrustums, self._trajectoryLines, self._originAxes, self._groundGrid)):
             self._visualizer.add_geometry(geometryItem, reset_bounding_box=(geometryIndex == 0))
         if (viewControl := self._visualizer.get_view_control()) is not None:
             viewControl.set_constant_z_near(0.05)
@@ -78,40 +77,44 @@ class PointCloudAndCameraTrajectoryViewer:
             viewControl.set_zoom(0.45)
         self._isSceneInitialized = True
 
-    def updatePointCloudAndCameraPose(self, pointCloud: o3d.geometry.PointCloud, cameraExtrinsicMatrix: Optional[np.ndarray] = None) -> bool:
-        """Update rendered colored point cloud and camera frustum; persist until next update."""
+    def updatePointCloudAndCameraPoses(self, pointCloud: o3d.geometry.PointCloud, cameraExtrinsicMatrices: Optional[list[np.ndarray]] = None) -> bool:
+        """Render pointCloud as-is in world coordinates, one frustum per 4x4 camera-to-world matrix, and a trail through the camera centres in order.
+
+        None or an empty list shows a single camera at the origin. Each call replaces the previous cloud, frustums, and trail.
+        """
         if not self.isWindowOpen:
             return False
-        extrinsicMatrix = None if cameraExtrinsicMatrix is None else np.asarray(cameraExtrinsicMatrix, dtype=np.float64)
-        if extrinsicMatrix is not None and extrinsicMatrix.shape != (4, 4):
-            raise ValueError(f"cameraExtrinsicMatrix must be 4x4, got {extrinsicMatrix.shape}")
+        noCamerasGiven = cameraExtrinsicMatrices is None or len(cameraExtrinsicMatrices) == 0
+        extrinsicMatrices = np.asarray([np.eye(4)] if noCamerasGiven else cameraExtrinsicMatrices, dtype=np.float64)
+        if extrinsicMatrices.ndim != 3 or extrinsicMatrices.shape[1:] != (4, 4):
+            raise ValueError(f"cameraExtrinsicMatrices must be a list of 4x4 matrices, got array shape {extrinsicMatrices.shape}")
 
         pointCoordinates = np.asarray(pointCloud.points, dtype=np.float64)
-        if extrinsicMatrix is not None and pointCoordinates.size > 0:
-            pointCoordinates = (extrinsicMatrix[:3, :3] @ pointCoordinates.T).T + extrinsicMatrix[:3, 3]
         self._pointCloud.points = o3d.utility.Vector3dVector(pointCoordinates)
         self._pointCloud.colors = o3d.utility.Vector3dVector(np.asarray(pointCloud.colors, dtype=np.float64))
 
-        updatedFrustum = self.buildCameraFrustumWireframe(extrinsicMatrix)
-        self._cameraFrustum.points, self._cameraFrustum.lines, self._cameraFrustum.colors = (
-            updatedFrustum.points,
-            updatedFrustum.lines,
-            updatedFrustum.colors,
+        # All frustums live in one merged LineSet, so the camera count can change between calls.
+        mergedCameraFrustums = o3d.geometry.LineSet()
+        for extrinsicMatrix in extrinsicMatrices:
+            mergedCameraFrustums += self.buildCameraFrustumWireframe(extrinsicMatrix)
+        self._cameraFrustums.points, self._cameraFrustums.lines, self._cameraFrustums.colors = (
+            mergedCameraFrustums.points,
+            mergedCameraFrustums.lines,
+            mergedCameraFrustums.colors,
         )
 
-        cameraPosition = extrinsicMatrix[:3, 3].tolist() if extrinsicMatrix is not None else [0.0, 0.0, 0.0]
-        if not self._trajectoryPoints or np.linalg.norm(np.array(cameraPosition) - np.array(self._trajectoryPoints[-1])) > 1e-4:
-            self._trajectoryPoints.append(cameraPosition)
-        if len(self._trajectoryPoints) >= 2:
-            trajectorySegments = np.array([[segmentIndex, segmentIndex + 1] for segmentIndex in range(len(self._trajectoryPoints) - 1)], dtype=np.int32)
-            self._trajectoryLines.points = o3d.utility.Vector3dVector(np.asarray(self._trajectoryPoints, dtype=np.float64))
-            self._trajectoryLines.lines = o3d.utility.Vector2iVector(trajectorySegments)
-            self._trajectoryLines.colors = o3d.utility.Vector3dVector(np.tile((1.0, 0.65, 0.0), (len(trajectorySegments), 1)))
+        cameraCentres = extrinsicMatrices[:, :3, 3]
+        trajectorySegments = np.column_stack((np.arange(len(cameraCentres) - 1), np.arange(1, len(cameraCentres)))).astype(np.int32)
+        if len(trajectorySegments) == 0:  # one camera: a zero-length segment, since Open3D cannot bind an empty LineSet
+            trajectorySegments = np.zeros((1, 2), dtype=np.int32)
+        self._trajectoryLines.points = o3d.utility.Vector3dVector(cameraCentres)
+        self._trajectoryLines.lines = o3d.utility.Vector2iVector(trajectorySegments)
+        self._trajectoryLines.colors = o3d.utility.Vector3dVector(np.tile((1.0, 0.65, 0.0), (len(trajectorySegments), 1)))
 
         if not self._isSceneInitialized:
             self._initializeViewerScene(pointCoordinates)
         else:
-            for geometryItem in (self._pointCloud, self._cameraFrustum, *([self._trajectoryLines] if len(self._trajectoryPoints) >= 2 else [])):
+            for geometryItem in (self._pointCloud, self._cameraFrustums, self._trajectoryLines):
                 self._visualizer.update_geometry(geometryItem)
         return self.pollViewerWindowEvents()
 

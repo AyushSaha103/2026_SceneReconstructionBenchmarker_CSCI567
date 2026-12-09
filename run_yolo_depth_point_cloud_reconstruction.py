@@ -132,7 +132,7 @@ def runYoloDepthPointCloudReconstruction() -> None:
                 bgrFrame, depthMap, pointCloud = reconstructedFrameQueue.get_nowait()
                 latestDepthHeatmapBgr = YoloDepthPointCloudReconstructor.colorizeDepthMapToBgrHeatmap(depthMap)
                 assert np.allclose(ORIGIN_EXTRINSIC, np.eye(4))
-                if not trajectoryViewer.updatePointCloudAndCameraPose(pointCloud, ORIGIN_EXTRINSIC):
+                if not trajectoryViewer.updatePointCloudAndCameraPoses(pointCloud, [ORIGIN_EXTRINSIC]):
                     break
                 if inputMode == "mp4":
                     displayInputBgrFrame = bgrFrame
