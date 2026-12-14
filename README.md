@@ -25,3 +25,22 @@ python run_yolo_depth_point_cloud_reconstruction.py
 ### Controls
 - **Point Cloud & Camera Trajectory Viewer**: Left-drag to orbit, scroll to zoom, right-drag to pan, close (`X`) to exit.
 - **Comparison Viewer**: Press `Q` / `Esc` or close (`X`) to exit.
+
+## VGGT inference on the parallax sets (No CLI Args)
+`run_vggt_parallax_set_inference_and_evaluation.py` runs VGGT-1B on Connor's ReplicaCAD parallax sets and scores each one with `VggtReconstructionEvaluator`.
+
+- `Helpers/replica_cad_parallax_set_reader.py`: `ReplicaCadParallaxSetReader` reads a set folder (`rgb/`, `depth/`, `cameras.npz`, `manifest.json`) and writes the `evaluation_manifest.json` and `camera_intrinsics.json` the evaluator reads into the output folder. The reference is `ground_truth_merged.ply` moved into the batch's first camera frame (still meters), because that is VGGT's world frame. In Habitat's world frame the evaluator's ICP cannot recover the rotation.
+- `Helpers/vggt_frame_batch_inference_runner.py`: `VggtFrameBatchInferenceRunner.runVggtInferenceOnFrameBatches(frameIndexBatches, formattedDatasetFilePath, vggtModel)` is the inference function. It runs one forward pass per batch of at most 10 frames and returns one dict per batch: the raw `vggtOutputs` and timings the evaluator reads, plus per-frame `cameraIntrinsicMatrices`, `cameraToWorldMatrices`, `depthMaps`, `depthUnprojectedWorldPoints` and `pointMapWorldPoints`. Batches are not stitched; each stays in its own VGGT frame (first camera, arbitrary scale).
+
+Setup:
+- Connor's data at `ReplicaCAD_Parallax_Handoff/Examples/` (from the `connor_parallax` branch).
+- Install VGGT: `pip install git+https://github.com/facebookresearch/vggt` (plus `open3d`, `plotly`, `matplotlib`).
+- Weights: put VGGT-1B at `Models/vggt_1b.pt`, or leave it absent to download `facebook/VGGT-1B` (about 5 GB).
+
+Edit `PARALLAX_SET_NAMES` (all 25 sets are `V02 V05 V13 V24 V34` × `baseline_0000mm … baseline_1000mm`), then run:
+```bash
+python run_vggt_parallax_set_inference_and_evaluation.py
+```
+Outputs go to `Outputs/vggt_parallax_evaluation/<view>/<baseline>/`. It uses CUDA when available. On a CPU-only Mac, one 10-frame set takes a few minutes.
+
+Tests: `python -m unittest discover -s Tests -t . -v`
