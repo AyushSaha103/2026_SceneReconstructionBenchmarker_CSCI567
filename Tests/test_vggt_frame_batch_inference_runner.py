@@ -86,6 +86,22 @@ class VggtFrameBatchInferenceRunnerTest(unittest.TestCase):
         self.assertEqual(len(writtenPointCloud.points), keptPointCount)
         self.assertTrue(writtenPointCloud.has_colors())
 
+    def testSavedPredictionsLoadBackIntoTheSameBatch(self) -> None:
+        predictionBatch = self.runFakeInference([[0, 1, 2]])[0]
+        npzFilePath = Path(self.temporaryDirectory.name) / "Outputs" / "V99" / "baseline_0300mm" / "vggt_predictions_batch_0.npz"
+        VggtFrameBatchInferenceRunner.saveVggtPredictionBatch(predictionBatch, str(npzFilePath))
+        loadedBatch = VggtFrameBatchInferenceRunner.loadVggtPredictionBatch(str(npzFilePath))
+        self.assertEqual(loadedBatch["frameIndices"], [0, 1, 2])
+        for timingKey in ("preprocessSeconds", "forwardSeconds", "postprocessSeconds"):
+            self.assertAlmostEqual(loadedBatch[timingKey], predictionBatch[timingKey])
+        for outputKey in VggtFrameBatchInferenceRunner.SAVED_FLOAT_OUTPUT_KEYS:
+            np.testing.assert_array_equal(loadedBatch["vggtOutputs"][outputKey].numpy(), predictionBatch["vggtOutputs"][outputKey].numpy())
+        np.testing.assert_allclose(
+            loadedBatch["vggtOutputs"]["images"].numpy(), predictionBatch["vggtOutputs"]["images"].numpy(), atol=1.0 / 255.0
+        )
+        for geometryKey in ("cameraIntrinsicMatrices", "cameraToWorldMatrices", "depthMaps", "depthUnprojectedWorldPoints", "pointMapWorldPoints"):
+            np.testing.assert_allclose(loadedBatch[geometryKey], predictionBatch[geometryKey], atol=1e-6)
+
     def testPredictionsAreAcceptedByTheVggtEvaluator(self) -> None:
         frameIndexBatches = [[0, 1, 2, 3]]
         predictionBatches = self.runFakeInference(frameIndexBatches)

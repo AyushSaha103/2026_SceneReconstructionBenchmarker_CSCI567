@@ -36,6 +36,7 @@ class VggtFrameBatchInferenceRunner:
     """
 
     MAX_VGGT_BATCH_SIZE = 10
+    SAVED_FLOAT_OUTPUT_KEYS = ("pose_enc", "depth", "depth_conf", "world_points", "world_points_conf")
 
     @staticmethod
     def loadVggtModel(checkpointFilePath: str | None, vggtModelId: str, device: torch.device) -> VGGT:
@@ -120,6 +121,48 @@ class VggtFrameBatchInferenceRunner:
         if not o3d.io.write_point_cloud(plyFilePath, pointCloud):
             raise RuntimeError(f"Open3D could not write {plyFilePath}")
         return int(keptPointMask.sum())
+
+    @staticmethod
+    def saveVggtPredictionBatch(predictionBatch: dict[str, Any], npzFilePath: str) -> None:
+        """Save one batch's raw VGGT outputs, frame indices, and timings, so evaluation can run later without VGGT.
+
+        Float outputs stay float32. The preprocessed images are stored as uint8, since they only color plots.
+        """
+        vggtOutputs = predictionBatch["vggtOutputs"]
+        savedArrays = {
+            outputKey: vggtOutputs[outputKey].detach().to(dtype=torch.float32, device="cpu").numpy()
+            for outputKey in VggtFrameBatchInferenceRunner.SAVED_FLOAT_OUTPUT_KEYS
+        }
+        imageValues = vggtOutputs["images"].detach().to(dtype=torch.float32, device="cpu").numpy()
+        savedArrays["images"] = np.clip(np.round(imageValues * 255.0), 0, 255).astype(np.uint8)
+        Path(npzFilePath).parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(
+            npzFilePath,
+            frameIndices=np.asarray(predictionBatch["frameIndices"], dtype=np.int64),
+            preprocessSeconds=float(predictionBatch["preprocessSeconds"]),
+            forwardSeconds=float(predictionBatch["forwardSeconds"]),
+            postprocessSeconds=float(predictionBatch["postprocessSeconds"]),
+            **savedArrays,
+        )
+
+    @staticmethod
+    def loadVggtPredictionBatch(npzFilePath: str) -> dict[str, Any]:
+        """Rebuild a batch saved by saveVggtPredictionBatch in the same form runVggtInferenceOnFrameBatches returns."""
+        with np.load(npzFilePath) as savedArrays:
+            vggtOutputs = {
+                outputKey: torch.from_numpy(savedArrays[outputKey].astype(np.float32))
+                for outputKey in VggtFrameBatchInferenceRunner.SAVED_FLOAT_OUTPUT_KEYS
+            }
+            vggtOutputs["images"] = torch.from_numpy(savedArrays["images"].astype(np.float32) / 255.0)
+            predictionBatch = {
+                "frameIndices": [int(frameIndex) for frameIndex in savedArrays["frameIndices"]],
+                "vggtOutputs": vggtOutputs,
+                "preprocessSeconds": float(savedArrays["preprocessSeconds"]),
+                "forwardSeconds": float(savedArrays["forwardSeconds"]),
+                "postprocessSeconds": float(savedArrays["postprocessSeconds"]),
+            }
+        predictionBatch.update(VggtFrameBatchInferenceRunner.decodeVggtPredictionGeometry(vggtOutputs))
+        return predictionBatch
 
     @staticmethod
     def _validateFrameIndexBatches(frameIndexBatches: list[list[int]]) -> None:
