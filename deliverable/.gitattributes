@@ -1,0 +1,9 @@
+# Generated tables use the same line endings on every platform.
+*.csv text eol=lf
+
+# Dataset assets must retain their exact bytes for provenance/hash checks.
+*.7z binary
+*.npy binary
+*.ply binary
+*.png binary
+*.jpg binary

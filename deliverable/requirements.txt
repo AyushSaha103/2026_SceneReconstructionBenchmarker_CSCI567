@@ -1,0 +1,4 @@
+numpy>=1.26,<3
+opencv-python-headless>=4.10,<5
+torch>=2.6,<3
+plyfile>=1.1,<2

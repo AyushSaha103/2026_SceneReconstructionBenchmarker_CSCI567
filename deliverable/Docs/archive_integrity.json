@@ -1,0 +1,156 @@
+{
+  "archiveCount": 30,
+  "allHashesMatch": true,
+  "archives": [
+    {
+      "archive": "Archives/delivery_area_rig.7z",
+      "sha256": "774d26f6c8b43b74848e6220d363853a95d7a293d2764c1260b9c7a026e749a0",
+      "bytes": 316556364
+    },
+    {
+      "archive": "Archives/delivery_area_rig_undistorted.7z",
+      "sha256": "fa71d95e43e0357c62b3ee1ca3629dc1c9c9ce1c2bd97927fc4cf54ab33249fa",
+      "bytes": 278900786
+    },
+    {
+      "archive": "Archives/delivery_area_rig_depth.7z",
+      "sha256": "6a367fa44bba34f44bd074f2a37b178df5ca037d6c162afe34d027f0ffce7841",
+      "bytes": 636547888
+    },
+    {
+      "archive": "Archives/delivery_area_rig_scan_eval.7z",
+      "sha256": "140f066e9b4e66fc6b23279c02ec28342f24cbcc95c246afa29a21129f10f516",
+      "bytes": 36142207
+    },
+    {
+      "archive": "Archives/delivery_area_rig_occlusion.7z",
+      "sha256": "2fd77822edf2f3f1ff69cddbc265a772f3dc0dfa1b1a0fd62805355ca920a43b",
+      "bytes": 56643980
+    },
+    {
+      "archive": "Archives/delivery_area_scan_clean.7z",
+      "sha256": "cd3f41c563911fcc630241f04bd2e0ac5e9e0091bb298c2a74873f3dca837436",
+      "bytes": 381363091
+    },
+    {
+      "archive": "Archives/electro_rig.7z",
+      "sha256": "87284508d8b13a68c1fe1b897f1af27ca90dfae583b2d6f1387f03e0e74645f1",
+      "bytes": 366331317
+    },
+    {
+      "archive": "Archives/electro_rig_undistorted.7z",
+      "sha256": "8433b48d0f7c01b786cafeb87aed42ca123bf701c8d65b5cfca178d005b35528",
+      "bytes": 298873210
+    },
+    {
+      "archive": "Archives/electro_rig_depth.7z",
+      "sha256": "79f5a7805256e7d03bd7ed331ad8a577650abb1db9214259c3fb9fae52d40174",
+      "bytes": 657229130
+    },
+    {
+      "archive": "Archives/electro_rig_scan_eval.7z",
+      "sha256": "a461107578992ab208c5d63113afe934e6be1b59337c2da3ce6c75265ad39ea8",
+      "bytes": 111455160
+    },
+    {
+      "archive": "Archives/electro_rig_occlusion.7z",
+      "sha256": "1ec7f49b82502920f136ee29449b753b64e159c698e3b070a037bb9e204f2b6d",
+      "bytes": 45840450
+    },
+    {
+      "archive": "Archives/electro_scan_clean.7z",
+      "sha256": "3a93a62a18acd137a527c88d730364ff456091f595512012e26488cb30444169",
+      "bytes": 496762607
+    },
+    {
+      "archive": "Archives/forest_rig.7z",
+      "sha256": "fb5e0ef8729b3499cc4c5af1f30dd01a8d03ece3e7ee80d1eb09cbf1ec84d249",
+      "bytes": 484994894
+    },
+    {
+      "archive": "Archives/forest_rig_undistorted.7z",
+      "sha256": "477031bc094b3a9a1516d5573fa7cca9a720684eac8234ad5bfaea80e6620991",
+      "bytes": 450656022
+    },
+    {
+      "archive": "Archives/forest_rig_depth.7z",
+      "sha256": "369e7d8fdea8e4cd3d0ee7637232d06784374dcdeb7ceccfdce45c65cd6ef698",
+      "bytes": 448674674
+    },
+    {
+      "archive": "Archives/forest_rig_scan_eval.7z",
+      "sha256": "b72d9e4bedcc9bca0bf50b6ba2c7afa4d160a6ea47c759d55ecf08217e52b927",
+      "bytes": 75049790
+    },
+    {
+      "archive": "Archives/forest_rig_occlusion.7z",
+      "sha256": "82ce31eab2926c018af9759fb1f1370702b12439067b7a6acae3bcfbd7ca338d",
+      "bytes": 177566330
+    },
+    {
+      "archive": "Archives/forest_scan_clean.7z",
+      "sha256": "3b7210ffa1f3b638ed8b1e5a4c923e93324f9c6515d991efc00abdbbea89e670",
+      "bytes": 467609984
+    },
+    {
+      "archive": "Archives/playground_rig.7z",
+      "sha256": "776907426a5d76d40d961f1afc22311ee579606936d8a814a2578f1430b601ed",
+      "bytes": 383307382
+    },
+    {
+      "archive": "Archives/playground_rig_undistorted.7z",
+      "sha256": "35d70822eae71fcdf5947985614459cf1191079c6691c787a862d6a8bfe39b57",
+      "bytes": 318777128
+    },
+    {
+      "archive": "Archives/playground_rig_depth.7z",
+      "sha256": "214f8be58d4d163ee6c3a79c6e6311fcff3e0a04efd74e47b560d4eaa9e051e1",
+      "bytes": 424485280
+    },
+    {
+      "archive": "Archives/playground_rig_scan_eval.7z",
+      "sha256": "68230539231b13fc1876544c8d3a9fe3182b925cd9acd70d9b2780ec2f77fc49",
+      "bytes": 54062090
+    },
+    {
+      "archive": "Archives/playground_rig_occlusion.7z",
+      "sha256": "534b6e9707860b718ed57557c24d89468e06264c7cee27b47d7d389f4155ec79",
+      "bytes": 99479551
+    },
+    {
+      "archive": "Archives/playground_scan_clean.7z",
+      "sha256": "86a69450dbd2d4074fde13c0c4334f23febc084db58298b85ad6ca43c43b60ab",
+      "bytes": 240046867
+    },
+    {
+      "archive": "Archives/terrains_rig.7z",
+      "sha256": "f73a013c551f9637a5dcdb4a78be71fd194db8d055ec0402b9374db8d4823f72",
+      "bytes": 231005962
+    },
+    {
+      "archive": "Archives/terrains_rig_undistorted.7z",
+      "sha256": "9078a1701ecf8a691b76760c570bf65867802e783ec9e56d0b3fa5ce167570ab",
+      "bytes": 204637046
+    },
+    {
+      "archive": "Archives/terrains_rig_depth.7z",
+      "sha256": "8df8363e017eae89b9ad929c0dbcfb56ba7f85ed39deee063418260316c4b466",
+      "bytes": 423448511
+    },
+    {
+      "archive": "Archives/terrains_rig_scan_eval.7z",
+      "sha256": "be73e908bacc747ee3429008b1c11451b8124fdcfda98342d7efe91defb9a801",
+      "bytes": 25424754
+    },
+    {
+      "archive": "Archives/terrains_rig_occlusion.7z",
+      "sha256": "21bf478f95445ace0f5310088da6d2fcfc683513993d32fd8c8c3f7666876704",
+      "bytes": 45040470
+    },
+    {
+      "archive": "Archives/terrains_scan_clean.7z",
+      "sha256": "764ee736bda9a49f14d621f2c8fef66d4a0a3faf3dc45e48c4a9b9e2c92ba22b",
+      "bytes": 315973866
+    }
+  ]
+}

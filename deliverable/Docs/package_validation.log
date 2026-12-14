@@ -1,0 +1,12 @@
+Validated all normalized frames: delivery_area
+Validated all normalized frames: electro
+Validated all normalized frames: forest
+Validated all normalized frames: playground
+Validated all normalized frames: terrains
+Validated selected frame/cloud associations: delivery_area_overlap_50pct
+Validated selected frame/cloud associations: delivery_area_overlap_80pct
+Validated selected frame/cloud associations: electro_overlap_80pct
+Validated selected frame/cloud associations: forest_overlap_80pct
+Validated selected frame/cloud associations: playground_overlap_80pct
+Validated selected frame/cloud associations: terrains_overlap_80pct
+Validation report: deliverable/Docs/validation_results.json

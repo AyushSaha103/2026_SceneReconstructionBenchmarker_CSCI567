@@ -1,0 +1,49 @@
+Selected 25 frames; current source frame 145
+Selected 31 images: deliverable/Outputs/.delivery_area_overlap_80pct_hygpnzp6/selection/rgb
+Visibility: 2,500,000/6,526,216 source points checked
+Visibility: 5,000,000/6,526,216 source points checked
+Visibility: 6,526,216/6,526,216 source points checked
+Visible reference: 5,128,049/6,526,216 source points across 31 frames -> deliverable/Outputs/.delivery_area_overlap_80pct_hygpnzp6/visible_reference
+Sampled frame/view table: deliverable/Outputs/delivery_area_overlap_80pct/sampled_frames.csv
+COMPLETED delivery_area 31 5128049 within_tolerance
+Selected 25 frames; current source frame 202
+Selected 41 images: deliverable/Outputs/.electro_overlap_80pct_608gbkiu/selection/rgb
+Visibility: 2,500,000/21,126,082 source points checked
+Visibility: 5,000,000/21,126,082 source points checked
+Visibility: 7,500,000/21,126,082 source points checked
+Visibility: 10,000,000/21,126,082 source points checked
+Visibility: 12,500,000/21,126,082 source points checked
+Visibility: 15,000,000/21,126,082 source points checked
+Visibility: 17,500,000/21,126,082 source points checked
+Visibility: 20,000,000/21,126,082 source points checked
+Visibility: 21,126,082/21,126,082 source points checked
+Visible reference: 15,784,303/21,126,082 source points across 41 frames -> deliverable/Outputs/.electro_overlap_80pct_608gbkiu/visible_reference
+Sampled frame/view table: deliverable/Outputs/electro_overlap_80pct/sampled_frames.csv
+COMPLETED electro 41 15784303 within_tolerance
+Selected 25 frames; current source frame 154
+Selected 36 images: deliverable/Outputs/.forest_overlap_80pct_ffppdn4_/selection/rgb
+Visibility: 2,500,000/13,173,273 source points checked
+Visibility: 5,000,000/13,173,273 source points checked
+Visibility: 7,500,000/13,173,273 source points checked
+Visibility: 10,000,000/13,173,273 source points checked
+Visibility: 12,500,000/13,173,273 source points checked
+Visibility: 13,173,273/13,173,273 source points checked
+Visible reference: 7,979,237/13,173,273 source points across 36 frames -> deliverable/Outputs/.forest_overlap_80pct_ffppdn4_/visible_reference
+Sampled frame/view table: deliverable/Outputs/forest_overlap_80pct/sampled_frames.csv
+COMPLETED forest 36 7979237 within_tolerance
+Selected 25 frames; current source frame 136
+Selected 45 images: deliverable/Outputs/.playground_overlap_80pct_43pd6q2n/selection/rgb
+Visibility: 2,500,000/9,691,841 source points checked
+Visibility: 5,000,000/9,691,841 source points checked
+Visibility: 7,500,000/9,691,841 source points checked
+Visibility: 9,691,841/9,691,841 source points checked
+Visible reference: 7,669,563/9,691,841 source points across 45 frames -> deliverable/Outputs/.playground_overlap_80pct_43pd6q2n/visible_reference
+Sampled frame/view table: deliverable/Outputs/playground_overlap_80pct/sampled_frames.csv
+COMPLETED playground 45 7669563 within_tolerance
+Selected 21 images: deliverable/Outputs/.terrains_overlap_80pct_5w10tyu_/selection/rgb
+Visibility: 2,500,000/5,692,529 source points checked
+Visibility: 5,000,000/5,692,529 source points checked
+Visibility: 5,692,529/5,692,529 source points checked
+Visible reference: 4,091,328/5,692,529 source points across 21 frames -> deliverable/Outputs/.terrains_overlap_80pct_5w10tyu_/visible_reference
+Sampled frame/view table: deliverable/Outputs/terrains_overlap_80pct/sampled_frames.csv
+COMPLETED terrains 21 4091328 within_tolerance

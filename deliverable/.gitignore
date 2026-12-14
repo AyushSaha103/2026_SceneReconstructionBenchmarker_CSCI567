@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+
+# Downloaded sources and generated datasets stay local. Keep setup instructions.
+/Datasets/*
+!/Datasets/README.md
+
+# Sampling results can contain large point clouds and copied images.
+/Outputs/
+.DS_Store

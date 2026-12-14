@@ -1,0 +1,34 @@
+Temporary test directories are abbreviated as <temporary-test-directory>.
+
+testCompleteSceneExportsOnlyDefaultCameraAndWorldCloud (Tests.eth3d_conversion_cases.Eth3dDatasetConversionTests.testCompleteSceneExportsOnlyDefaultCameraAndWorldCloud) ... fixture: merging scene_independent_clean
+fixture: merging scene_independent_eval
+ETH3D_fixture_camera_4: 2 frames, 2 eligible
+Scene written: <temporary-test-directory>/normalized
+ok
+testConfiguredPhysicalCameraIsTheOnlyExportedStream (Tests.eth3d_conversion_cases.Eth3dDatasetConversionTests.testConfiguredPhysicalCameraIsTheOnlyExportedStream) ... fixture: merging scene_independent_clean
+fixture: merging scene_independent_eval
+ETH3D_fixture_camera_6: 2 frames, 2 eligible
+Scene written: <temporary-test-directory>/normalized
+ok
+testFisheyeRemappingUsesCalibratedProjectionAndPreservesPlanarZ (Tests.eth3d_conversion_cases.Eth3dDatasetConversionTests.testFisheyeRemappingUsesCalibratedProjectionAndPreservesPlanarZ) ... ok
+testIdentityRectificationPreservesPixelCentersAndKnownDepth (Tests.eth3d_conversion_cases.Eth3dDatasetConversionTests.testIdentityRectificationPreservesPixelCentersAndKnownDepth) ... ok
+testMalformedScanAlignmentFailsClearly (Tests.eth3d_conversion_cases.Eth3dDatasetConversionTests.testMalformedScanAlignmentFailsClearly) ... ok
+testMissingDepthRetainsTheImageRecord (Tests.eth3d_conversion_cases.Eth3dDatasetConversionTests.testMissingDepthRetainsTheImageRecord) ... fixture: merging scene_independent_clean
+fixture: merging scene_independent_eval
+ETH3D_fixture_camera_4: 2 frames, 1 eligible
+Scene written: <temporary-test-directory>/normalized
+ok
+testPublishedPoseRoundingAllowedButActualChangesRejected (Tests.eth3d_conversion_cases.Eth3dDatasetConversionTests.testPublishedPoseRoundingAllowedButActualChangesRejected) ... fixture: merging scene_independent_clean
+fixture: merging scene_independent_eval
+ETH3D_fixture_camera_4: 2 frames, 2 eligible
+Scene written: <temporary-test-directory>/rounded
+fixture: merging scene_independent_clean
+fixture: merging scene_independent_eval
+ok
+testRawFloatDepthIsMetersAndMissingBecomesZero (Tests.eth3d_conversion_cases.Eth3dDatasetConversionTests.testRawFloatDepthIsMetersAndMissingBecomesZero) ... ok
+testUnavailableCameraFailsBeforeCreatingOutput (Tests.eth3d_conversion_cases.Eth3dDatasetConversionTests.testUnavailableCameraFailsBeforeCreatingOutput) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.222s
+
+OK

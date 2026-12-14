@@ -1,0 +1,72 @@
+Run from the repository root with: deliverable/.venv/bin/python -m unittest discover -s deliverable/Tests -t deliverable -v
+Temporary test directories are abbreviated as <temporary-test-directory>.
+
+testColmapConversionCasesInSeparateProcess (Tests.test_eth3d_dataset_conversion.Eth3dConversionProcessTests.testColmapConversionCasesInSeparateProcess) ... ok
+testCombinedManifestHasExactFrameCloudAssociations (Tests.test_eth3d_frame_sampler.Eth3dFrameSamplerTests.testCombinedManifestHasExactFrameCloudAssociations) ... Selected 2 images: <temporary-test-directory>/.run_ww1huxe5/selection/rgb
+Visibility: 7/7 source points checked
+Visible reference: 4/7 source points across 2 frames -> <temporary-test-directory>/.run_ww1huxe5/visible_reference
+Sampled frame/view table: <temporary-test-directory>/run/sampled_frames.csv
+ok
+testDatasetAndResultsCanMoveTogetherWithoutBrokenReferences (Tests.test_eth3d_frame_sampler.Eth3dFrameSamplerTests.testDatasetAndResultsCanMoveTogetherWithoutBrokenReferences) ... Selected 2 images: <temporary-test-directory>/original/.run_psalg06h/selection/rgb
+Visibility: 7/7 source points checked
+Visible reference: 4/7 source points across 2 frames -> <temporary-test-directory>/original/.run_psalg06h/visible_reference
+Sampled frame/view table: <temporary-test-directory>/original/run/sampled_frames.csv
+ok
+testFailedCloudStageDoesNotLeaveAnApparentlyCompleteSample (Tests.test_eth3d_frame_sampler.Eth3dFrameSamplerTests.testFailedCloudStageDoesNotLeaveAnApparentlyCompleteSample) ... Selected 2 images: <temporary-test-directory>/.failed_i94wnqqm/selection/rgb
+ok
+testRepositoryRelativePathsIgnoreWorkingDirectory (Tests.test_eth3d_frame_sampler.Eth3dFrameSamplerTests.testRepositoryRelativePathsIgnoreWorkingDirectory) ... Selected 2 images: <temporary-test-directory>/.run_vuj5nm2k/selection/rgb
+Visibility: 7/7 source points checked
+Visible reference: 4/7 source points across 2 frames -> <temporary-test-directory>/.run_vuj5nm2k/visible_reference
+Sampled frame/view table: <temporary-test-directory>/run/sampled_frames.csv
+Visibility: 7/7 source points checked
+Visible reference: 3/7 source points across 1 frames -> <temporary-test-directory>/single
+ok
+testFixedAbsoluteAndRelativeTolerances (Tests.test_point_cloud_visibility.PointCloudVisibilityTests.testFixedAbsoluteAndRelativeTolerances) ... ok
+testInvalidCalibrationAndParametersFail (Tests.test_point_cloud_visibility.PointCloudVisibilityTests.testInvalidCalibrationAndParametersFail) ... ok
+testNonfiniteTargetDepthRemainsUnknown (Tests.test_point_cloud_visibility.PointCloudVisibilityTests.testNonfiniteTargetDepthRemainsUnknown) ... ok
+testOcclusionDepthHolesOutsideAndInvalidPointsAreDistinct (Tests.test_point_cloud_visibility.PointCloudVisibilityTests.testOcclusionDepthHolesOutsideAndInvalidPointsAreDistinct) ... ok
+testWorldToCameraAndHalfOpenPixelBoundaries (Tests.test_point_cloud_visibility.PointCloudVisibilityTests.testWorldToCameraAndHalfOpenPixelBoundaries) ... ok
+testDepthDisagreementIsMeasuredNonShared (Tests.test_roma_depth_overlap_scorer.RomaDepthOverlapScorerTests.testDepthDisagreementIsMeasuredNonShared) ... ok
+testDifferentIntrinsicsProduceDirectionalAsymmetryAndMinimum (Tests.test_roma_depth_overlap_scorer.RomaDepthOverlapScorerTests.testDifferentIntrinsicsProduceDirectionalAsymmetryAndMinimum) ... ok
+testDisjointAndBehindCamerasScoreZero (Tests.test_roma_depth_overlap_scorer.RomaDepthOverlapScorerTests.testDisjointAndBehindCamerasScoreZero) ... ok
+testIdentityScoresOneWithoutCountingRomaBorderAsLostOverlap (Tests.test_roma_depth_overlap_scorer.RomaDepthOverlapScorerTests.testIdentityScoresOneWithoutCountingRomaBorderAsLostOverlap) ... ok
+testMissingTargetDepthIsUnknownAndLowCoverageRejectsPair (Tests.test_roma_depth_overlap_scorer.RomaDepthOverlapScorerTests.testMissingTargetDepthIsUnknownAndLowCoverageRejectsPair) ... ok
+testNoDepthAndNonfiniteDepthDoNotProduceFalseOverlap (Tests.test_roma_depth_overlap_scorer.RomaDepthOverlapScorerTests.testNoDepthAndNonfiniteDepthDoNotProduceFalseOverlap) ... ok
+testSingularPoseOrIntrinsicsFailsClearly (Tests.test_roma_depth_overlap_scorer.RomaDepthOverlapScorerTests.testSingularPoseOrIntrinsicsFailsClearly) ... ok
+testStridePreservesCalibratedGeometry (Tests.test_roma_depth_overlap_scorer.RomaDepthOverlapScorerTests.testStridePreservesCalibratedGeometry) ... ok
+testTranslatedPlaneHasExpectedAreaOverlap (Tests.test_roma_depth_overlap_scorer.RomaDepthOverlapScorerTests.testTranslatedPlaneHasExpectedAreaOverlap) ... ok
+testEarlierBracketChoiceReplaysLookaheadAgainstNewAnchor (Tests.test_roma_frame_overlap_sampler.RomaFrameOverlapSamplerTests.testEarlierBracketChoiceReplaysLookaheadAgainstNewAnchor) ... Selected 3 images: <temporary-test-directory>/output/rgb
+ok
+testStrictModeReportsShortSetWhenNoTargetIsAvailable (Tests.test_roma_frame_overlap_sampler.RomaFrameOverlapSamplerTests.testStrictModeReportsShortSetWhenNoTargetIsAvailable) ... Selected 1 images: <temporary-test-directory>/output/rgb
+ok
+testStrictModeSkipsMissedCrossingsAndAcceptsLaterToleranceHit (Tests.test_roma_frame_overlap_sampler.RomaFrameOverlapSamplerTests.testStrictModeSkipsMissedCrossingsAndAcceptsLaterToleranceHit) ... ok
+testTargetOneStillMeasuresRatherThanKeepingEveryFrame (Tests.test_roma_frame_overlap_sampler.RomaFrameOverlapSamplerTests.testTargetOneStillMeasuresRatherThanKeepingEveryFrame) ... Selected 2 images: <temporary-test-directory>/output/rgb
+Selected 1 images: <temporary-test-directory>/output/rgb
+ok
+testUnknownMeasurementsAreSkippedAndFinalEndpointIsNotForced (Tests.test_roma_frame_overlap_sampler.RomaFrameOverlapSamplerTests.testUnknownMeasurementsAreSkippedAndFinalEndpointIsNotForced) ... Selected 2 images: <temporary-test-directory>/output/rgb
+ok
+testChunkSizeDoesNotChangePointIdsCountsOrCoordinates (Tests.test_selected_frame_point_cloud_extractor.SelectedFramePointCloudExtractorTests.testChunkSizeDoesNotChangePointIdsCountsOrCoordinates) ... Visibility: 7/7 source points checked
+Visible reference: 4/7 source points across 2 frames -> <temporary-test-directory>/small
+Visibility: 7/7 source points checked
+Visible reference: 4/7 source points across 2 frames -> <temporary-test-directory>/large
+ok
+testEmptyVisibleCloudStillHasValidNpyPlyAndFrameMappings (Tests.test_selected_frame_point_cloud_extractor.SelectedFramePointCloudExtractorTests.testEmptyVisibleCloudStillHasValidNpyPlyAndFrameMappings) ... Visibility: 7/7 source points checked
+Visible reference: 0/7 source points across 2 frames -> <temporary-test-directory>/empty
+ok
+testHashMismatchAndCoordinateMismatchAreRejected (Tests.test_selected_frame_point_cloud_extractor.SelectedFramePointCloudExtractorTests.testHashMismatchAndCoordinateMismatchAreRejected) ... ok
+testMinimumTwoViewsAndMonotonicUnion (Tests.test_selected_frame_point_cloud_extractor.SelectedFramePointCloudExtractorTests.testMinimumTwoViewsAndMonotonicUnion) ... Visibility: 7/7 source points checked
+Visible reference: 3/7 source points across 2 frames -> <temporary-test-directory>/two
+Visibility: 7/7 source points checked
+Visible reference: 3/7 source points across 1 frames -> <temporary-test-directory>/single
+Visibility: 7/7 source points checked
+Visible reference: 4/7 source points across 2 frames -> <temporary-test-directory>/both
+ok
+testUnionCountsNativeCoordinatesAndPerFramePly (Tests.test_selected_frame_point_cloud_extractor.SelectedFramePointCloudExtractorTests.testUnionCountsNativeCoordinatesAndPerFramePly) ... Visibility: 7/7 source points checked
+Visible reference: 4/7 source points across 2 frames -> <temporary-test-directory>/visible
+ok
+testUnknownFrameAndDepthBudgetCannotPublishPartialOutputs (Tests.test_selected_frame_point_cloud_extractor.SelectedFramePointCloudExtractorTests.testUnknownFrameAndDepthBudgetCannotPublishPartialOutputs) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 1.233s
+
+OK

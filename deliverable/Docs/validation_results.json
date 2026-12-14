@@ -1,0 +1,104 @@
+{
+  "validatedAtUtc": "2026-12-14T05:36:20.069609+00:00",
+  "datasets": [
+    {
+      "scene": "delivery_area",
+      "camera": 4,
+      "frameCount": 237
+    },
+    {
+      "scene": "electro",
+      "camera": 4,
+      "frameCount": 300
+    },
+    {
+      "scene": "forest",
+      "camera": 4,
+      "frameCount": 257
+    },
+    {
+      "scene": "playground",
+      "camera": 4,
+      "frameCount": 240
+    },
+    {
+      "scene": "terrains",
+      "camera": 4,
+      "frameCount": 165
+    }
+  ],
+  "archiveCount": 30,
+  "archiveHashesRecomputed": false,
+  "sampledExamples": [
+    {
+      "directory": "deliverable/Outputs/delivery_area_overlap_50pct/visible_reference",
+      "frameCount": 9,
+      "sourcePointCount": 6526216,
+      "combinedPointCount": 4587398,
+      "perFrameVisiblePointCountSum": 10695907,
+      "datasetName": "ETH3D_delivery_area_camera_4",
+      "targetOverlap": 0.5,
+      "samplingStatus": "within_tolerance"
+    },
+    {
+      "directory": "deliverable/Outputs/delivery_area_overlap_80pct/visible_reference",
+      "frameCount": 31,
+      "sourcePointCount": 6526216,
+      "combinedPointCount": 5128049,
+      "perFrameVisiblePointCountSum": 37653967,
+      "datasetName": "ETH3D_delivery_area_camera_4",
+      "targetOverlap": 0.8,
+      "samplingStatus": "within_tolerance"
+    },
+    {
+      "directory": "deliverable/Outputs/electro_overlap_80pct/visible_reference",
+      "frameCount": 41,
+      "sourcePointCount": 21126082,
+      "combinedPointCount": 15784303,
+      "perFrameVisiblePointCountSum": 104263401,
+      "datasetName": "ETH3D_electro_camera_4",
+      "targetOverlap": 0.8,
+      "samplingStatus": "within_tolerance"
+    },
+    {
+      "directory": "deliverable/Outputs/forest_overlap_80pct/visible_reference",
+      "frameCount": 36,
+      "sourcePointCount": 13173273,
+      "combinedPointCount": 7979237,
+      "perFrameVisiblePointCountSum": 79211165,
+      "datasetName": "ETH3D_forest_camera_4",
+      "targetOverlap": 0.8,
+      "samplingStatus": "within_tolerance"
+    },
+    {
+      "directory": "deliverable/Outputs/playground_overlap_80pct/visible_reference",
+      "frameCount": 45,
+      "sourcePointCount": 9691841,
+      "combinedPointCount": 7669563,
+      "perFrameVisiblePointCountSum": 49208458,
+      "datasetName": "ETH3D_playground_camera_4",
+      "targetOverlap": 0.8,
+      "samplingStatus": "within_tolerance"
+    },
+    {
+      "directory": "deliverable/Outputs/terrains_overlap_80pct/visible_reference",
+      "frameCount": 21,
+      "sourcePointCount": 5692529,
+      "combinedPointCount": 4091328,
+      "perFrameVisiblePointCountSum": 24522681,
+      "datasetName": "ETH3D_terrains_camera_4",
+      "targetOverlap": 0.8,
+      "samplingStatus": "within_tolerance"
+    }
+  ],
+  "singleImageExamples": [
+    {
+      "directory": "deliverable/Outputs/delivery_area_frame_000000",
+      "frameCount": 1,
+      "sourcePointCount": 6526216,
+      "combinedPointCount": 1025760,
+      "perFrameVisiblePointCountSum": 1025760
+    }
+  ],
+  "allCheckedRuntimePathsArePackageLocal": true
+}
