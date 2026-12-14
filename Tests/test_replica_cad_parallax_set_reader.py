@@ -1,0 +1,69 @@
+"""Tests for ReplicaCadParallaxSetReader on a synthetic parallax set."""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from Helpers.replica_cad_parallax_set_reader import ReplicaCadParallaxSetReader
+from Tests.parallax_set_fixture import writeSyntheticParallaxSet
+
+
+class ReplicaCadParallaxSetReaderTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporaryDirectory = tempfile.TemporaryDirectory()
+        self.setDirectory = Path(self.temporaryDirectory.name) / "V99" / "baseline_0300mm"
+        writeSyntheticParallaxSet(self.setDirectory, frameCount=4)
+
+    def tearDown(self) -> None:
+        self.temporaryDirectory.cleanup()
+
+    def testReadRgbFramesReturnsRequestedFramesInOrder(self) -> None:
+        rgbFrames = ReplicaCadParallaxSetReader.readRgbFrames(str(self.setDirectory), [2, 0])
+        self.assertEqual(len(rgbFrames), 2)
+        self.assertEqual(rgbFrames[0].shape, (42, 56, 3))
+        self.assertEqual(rgbFrames[0].dtype, np.uint8)
+        np.testing.assert_array_equal(rgbFrames[0], np.asarray(Image.open(self.setDirectory / "rgb" / "02.png")))
+        np.testing.assert_array_equal(rgbFrames[1], np.asarray(Image.open(self.setDirectory / "rgb" / "00.png")))
+
+    def testReadRgbFramesRejectsMissingFrameIndex(self) -> None:
+        with self.assertRaisesRegex(IndexError, "Frame 7"):
+            ReplicaCadParallaxSetReader.readRgbFrames(str(self.setDirectory), [0, 7])
+
+    def testReadingAFolderWithoutManifestFails(self) -> None:
+        with self.assertRaisesRegex(FileNotFoundError, "manifest.json"):
+            ReplicaCadParallaxSetReader.readRgbFrames(str(self.setDirectory.parent), [0])
+
+    def testReadGroundTruthCamerasAndDepthForSelectedFrames(self) -> None:
+        groundTruthCameras = ReplicaCadParallaxSetReader.readGroundTruthCameras(str(self.setDirectory), [1, 3])
+        self.assertEqual(groundTruthCameras["cameraToWorldMatrices"].shape, (2, 4, 4))
+        np.testing.assert_allclose(groundTruthCameras["cameraToWorldMatrices"][:, 0, 3], [0.1, 0.3])
+        self.assertAlmostEqual(groundTruthCameras["intrinsicMatrix"][0, 0], 40.0)
+        depthMaps = ReplicaCadParallaxSetReader.readGroundTruthDepthMaps(str(self.setDirectory), [1, 3])
+        self.assertEqual(depthMaps.shape, (2, 42, 56))
+        np.testing.assert_allclose(depthMaps, 2.0)
+
+    def testBuildSceneIdJoinsViewAndBaselineFolders(self) -> None:
+        self.assertEqual(ReplicaCadParallaxSetReader.buildSceneId(str(self.setDirectory)), "V99_baseline_0300mm")
+
+    def testWriteEvaluationManifestWritesOnlyIntoOutputFolder(self) -> None:
+        filesBefore = sorted(str(path) for path in self.setDirectory.rglob("*"))
+        outputDirectory = Path(self.temporaryDirectory.name) / "Outputs" / "V99" / "baseline_0300mm"
+        manifestPath = Path(ReplicaCadParallaxSetReader.writeEvaluationManifest(str(self.setDirectory), str(outputDirectory)))
+        self.assertEqual(sorted(str(path) for path in self.setDirectory.rglob("*")), filesBefore)
+        self.assertEqual(manifestPath, outputDirectory / "evaluation_manifest.json")
+        evaluationManifest = json.loads(manifestPath.read_text(encoding="utf-8"))
+        self.assertEqual(evaluationManifest["sceneId"], "V99_baseline_0300mm")
+        self.assertTrue(Path(evaluationManifest["referencePointCloudFilePath"]).is_file())
+        self.assertAlmostEqual(evaluationManifest["baselineMeters"], 0.3)
+        cameraIntrinsics = json.loads((outputDirectory / evaluationManifest["cameraIntrinsicsFilePath"]).read_text(encoding="utf-8"))
+        self.assertEqual(cameraIntrinsics["full_resolution"]["width"], 56)
+        self.assertEqual(cameraIntrinsics["full_resolution"]["height"], 42)
+        self.assertAlmostEqual(cameraIntrinsics["full_resolution"]["fx"], 40.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

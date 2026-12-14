@@ -1,0 +1,109 @@
+"""Read one ReplicaCAD parallax image set and write the evaluation files the VGGT evaluator reads."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from PIL import Image
+
+
+class ReplicaCadParallaxSetReader:
+    """Read RGB frames, ground-truth cameras, and depth from one parallax set folder.
+
+    A set folder such as Examples/V02/baseline_1000mm holds rgb/00.png..09.png,
+    depth/00.npz..09.npz (float32 optical-axis Z in meters, 0 marks invalid pixels),
+    cameras.npz (intrinsics, camera_to_world_cv, world_to_camera_cv), manifest.json,
+    and ground_truth_merged.ply in Habitat world meters. Cameras are OpenCV:
+    x right, y down, z forward. K uses pixel-center coordinates, so cx = (width - 1) / 2.
+    """
+
+    @staticmethod
+    def readSetManifest(setDirectoryPath: str) -> dict[str, Any]:
+        """Return the set's manifest.json, or raise if the folder is not a parallax set."""
+        manifestPath = Path(setDirectoryPath) / "manifest.json"
+        if not manifestPath.is_file():
+            raise FileNotFoundError(f"Not a parallax set folder, no manifest.json in {setDirectoryPath}")
+        return json.loads(manifestPath.read_text(encoding="utf-8"))
+
+    @staticmethod
+    def readRgbFrames(setDirectoryPath: str, frameIndices: list[int]) -> list[np.ndarray]:
+        """Return RGB uint8 frames of shape (H, W, 3) for frameIndices, in the order given."""
+        frameRecords = ReplicaCadParallaxSetReader._frameRecordsForIndices(setDirectoryPath, frameIndices)
+        return [
+            np.asarray(Image.open(Path(setDirectoryPath) / frameRecord["rgb"]).convert("RGB"), dtype=np.uint8)
+            for frameRecord in frameRecords
+        ]
+
+    @staticmethod
+    def readGroundTruthDepthMaps(setDirectoryPath: str, frameIndices: list[int]) -> np.ndarray:
+        """Return float32 depth maps (S, H, W) in meters for frameIndices; 0 marks invalid pixels."""
+        frameRecords = ReplicaCadParallaxSetReader._frameRecordsForIndices(setDirectoryPath, frameIndices)
+        return np.stack([np.load(Path(setDirectoryPath) / frameRecord["depth"])["depth"] for frameRecord in frameRecords], axis=0)
+
+    @staticmethod
+    def readGroundTruthCameras(setDirectoryPath: str, frameIndices: list[int]) -> dict[str, np.ndarray]:
+        """Return the shared 3x3 intrinsic matrix and (S, 4, 4) camera-to-world poses for frameIndices."""
+        ReplicaCadParallaxSetReader._frameRecordsForIndices(setDirectoryPath, frameIndices)
+        groundTruthCameras = np.load(Path(setDirectoryPath) / "cameras.npz")
+        return {
+            "intrinsicMatrix": groundTruthCameras["intrinsics"].astype(np.float64),
+            "cameraToWorldMatrices": groundTruthCameras["camera_to_world_cv"][[int(frameIndex) for frameIndex in frameIndices]].astype(np.float64),
+        }
+
+    @staticmethod
+    def buildSceneId(setDirectoryPath: str) -> str:
+        """Name a set by its view and baseline folders, for example V02_baseline_1000mm."""
+        setDirectory = Path(setDirectoryPath).resolve()
+        return f"{setDirectory.parent.name}_{setDirectory.name}"
+
+    @staticmethod
+    def writeEvaluationManifest(setDirectoryPath: str, outputDirectoryPath: str) -> str:
+        """Write camera_intrinsics.json and evaluation_manifest.json into outputDirectoryPath and return the manifest path.
+
+        These are the files VggtReconstructionEvaluator reads. The manifest names the set's
+        ground_truth_merged.ply as the reference cloud. Nothing is written into the set folder.
+        """
+        setManifest = ReplicaCadParallaxSetReader.readSetManifest(setDirectoryPath)
+        referencePointCloudPath = (Path(setDirectoryPath) / "ground_truth_merged.ply").resolve()
+        if not referencePointCloudPath.is_file():
+            raise FileNotFoundError(f"Missing ground-truth cloud {referencePointCloudPath}")
+        intrinsicMatrix = np.asarray(setManifest["intrinsics"], dtype=np.float64)
+        outputDirectory = Path(outputDirectoryPath)
+        outputDirectory.mkdir(parents=True, exist_ok=True)
+        cameraIntrinsicsPayload = {
+            "full_resolution": {
+                "width": int(setManifest["width"]),
+                "height": int(setManifest["height"]),
+                "fx": float(intrinsicMatrix[0, 0]),
+                "fy": float(intrinsicMatrix[1, 1]),
+                "cx": float(intrinsicMatrix[0, 2]),
+                "cy": float(intrinsicMatrix[1, 2]),
+                "K": intrinsicMatrix.tolist(),
+            }
+        }
+        (outputDirectory / "camera_intrinsics.json").write_text(json.dumps(cameraIntrinsicsPayload, indent=2), encoding="utf-8")
+        evaluationManifest = {
+            "sceneId": ReplicaCadParallaxSetReader.buildSceneId(setDirectoryPath),
+            "cameraIntrinsicsFilePath": "camera_intrinsics.json",
+            "referencePointCloudFilePath": str(referencePointCloudPath),
+            "viewId": setManifest.get("viewId"),
+            "scene": setManifest.get("scene"),
+            "baselineMeters": setManifest.get("baselineMeters"),
+        }
+        manifestPath = outputDirectory / "evaluation_manifest.json"
+        manifestPath.write_text(json.dumps(evaluationManifest, indent=2), encoding="utf-8")
+        return str(manifestPath)
+
+    @staticmethod
+    def _frameRecordsForIndices(setDirectoryPath: str, frameIndices: list[int]) -> list[dict[str, Any]]:
+        frameRecordsByIndex = {
+            int(frameRecord["index"]): frameRecord
+            for frameRecord in ReplicaCadParallaxSetReader.readSetManifest(setDirectoryPath)["frames"]
+        }
+        for frameIndex in frameIndices:
+            if int(frameIndex) not in frameRecordsByIndex:
+                raise IndexError(f"Frame {frameIndex} is not in {setDirectoryPath}; it has frames {sorted(frameRecordsByIndex)}")
+        return [frameRecordsByIndex[int(frameIndex)] for frameIndex in frameIndices]
