@@ -26,8 +26,12 @@ OUTPUT_DIRECTORY = BASE_DIR / "Outputs" / "vggt_parallax_evaluation"
 
 def runVggtParallaxSetInferenceAndEvaluation() -> None:
     """Load VGGT once, then for each set run inference, save the predicted cloud, and write evaluation outputs."""
+    # Check every set before loading VGGT, which can mean a 5 GB download.
+    for parallaxSetName in PARALLAX_SET_NAMES:
+        ReplicaCadParallaxSetReader.verifyParallaxSetFolder(str(PARALLAX_EXAMPLES_DIR / parallaxSetName))
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"Loading VGGT on {device}...")
+    weightsSource = str(VGGT_CHECKPOINT_PATH) if VGGT_CHECKPOINT_PATH.is_file() else f"Hugging Face {VGGT_MODEL_ID}"
+    print(f"Loading VGGT on {device} from {weightsSource}...")
     vggtModel = VggtFrameBatchInferenceRunner.loadVggtModel(str(VGGT_CHECKPOINT_PATH), VGGT_MODEL_ID, device)
 
     for parallaxSetName in PARALLAX_SET_NAMES:

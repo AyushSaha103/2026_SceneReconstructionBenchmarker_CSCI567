@@ -30,6 +30,16 @@ class ReplicaCadParallaxSetReader:
         return json.loads(manifestPath.read_text(encoding="utf-8"))
 
     @staticmethod
+    def verifyParallaxSetFolder(setDirectoryPath: str) -> None:
+        """Raise FileNotFoundError naming what is missing when setDirectoryPath is not a complete parallax set."""
+        setDirectory = Path(setDirectoryPath)
+        if not setDirectory.is_dir():
+            raise FileNotFoundError(f"Parallax set folder does not exist: {setDirectoryPath}")
+        for requiredFileName in ("manifest.json", "cameras.npz", "ground_truth_merged.ply"):
+            if not (setDirectory / requiredFileName).is_file():
+                raise FileNotFoundError(f"Parallax set folder {setDirectoryPath} has no {requiredFileName}")
+
+    @staticmethod
     def readRgbFrames(setDirectoryPath: str, frameIndices: list[int]) -> list[np.ndarray]:
         """Return RGB uint8 frames of shape (H, W, 3) for frameIndices, in the order given."""
         frameRecords = ReplicaCadParallaxSetReader._frameRecordsForIndices(setDirectoryPath, frameIndices)
@@ -70,13 +80,16 @@ class ReplicaCadParallaxSetReader:
         evaluator's ICP starts too far from the true rotation and stalls. Nothing is written
         into the set folder. Returns the manifest path.
         """
+        setDirectory = Path(setDirectoryPath).resolve()
+        outputDirectory = Path(outputDirectoryPath)
+        if outputDirectory.resolve() == setDirectory or setDirectory in outputDirectory.resolve().parents:
+            raise ValueError(f"Output folder {outputDirectoryPath} is inside the parallax set folder; write evaluation files elsewhere")
         setManifest = ReplicaCadParallaxSetReader.readSetManifest(setDirectoryPath)
-        groundTruthPointCloudPath = (Path(setDirectoryPath) / "ground_truth_merged.ply").resolve()
+        groundTruthPointCloudPath = setDirectory / "ground_truth_merged.ply"
         if not groundTruthPointCloudPath.is_file():
             raise FileNotFoundError(f"Missing ground-truth cloud {groundTruthPointCloudPath}")
         firstCameraToWorldMatrix = ReplicaCadParallaxSetReader.readGroundTruthCameras(setDirectoryPath, [firstFrameIndex])["cameraToWorldMatrices"][0]
         intrinsicMatrix = np.asarray(setManifest["intrinsics"], dtype=np.float64)
-        outputDirectory = Path(outputDirectoryPath)
         outputDirectory.mkdir(parents=True, exist_ok=True)
         referencePointCloud = o3d.io.read_point_cloud(str(groundTruthPointCloudPath))
         referencePointCloud.transform(np.linalg.inv(firstCameraToWorldMatrix))

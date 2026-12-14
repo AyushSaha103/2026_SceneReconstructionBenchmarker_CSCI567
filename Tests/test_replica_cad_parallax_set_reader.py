@@ -66,6 +66,21 @@ class ReplicaCadParallaxSetReaderTest(unittest.TestCase):
         self.assertEqual(cameraIntrinsics["full_resolution"]["height"], 42)
         self.assertAlmostEqual(cameraIntrinsics["full_resolution"]["fx"], 40.0)
 
+    def testWriteEvaluationManifestRefusesOutputInsideTheSetFolder(self) -> None:
+        filesBefore = sorted(str(path) for path in self.setDirectory.rglob("*"))
+        for outputDirectory in (self.setDirectory, self.setDirectory / "evaluation"):
+            with self.assertRaisesRegex(ValueError, "inside the parallax set folder"):
+                ReplicaCadParallaxSetReader.writeEvaluationManifest(str(self.setDirectory), str(outputDirectory), 0)
+        self.assertEqual(sorted(str(path) for path in self.setDirectory.rglob("*")), filesBefore)
+
+    def testVerifyParallaxSetFolderNamesWhatIsMissing(self) -> None:
+        ReplicaCadParallaxSetReader.verifyParallaxSetFolder(str(self.setDirectory))
+        with self.assertRaisesRegex(FileNotFoundError, "does not exist"):
+            ReplicaCadParallaxSetReader.verifyParallaxSetFolder(str(self.setDirectory.parent / "baseline_9999mm"))
+        (self.setDirectory / "ground_truth_merged.ply").unlink()
+        with self.assertRaisesRegex(FileNotFoundError, "ground_truth_merged.ply"):
+            ReplicaCadParallaxSetReader.verifyParallaxSetFolder(str(self.setDirectory))
+
     def testReferenceCloudIsMovedIntoTheFirstCameraFrame(self) -> None:
         outputDirectory = Path(self.temporaryDirectory.name) / "Outputs"
         manifestPath = ReplicaCadParallaxSetReader.writeEvaluationManifest(str(self.setDirectory), str(outputDirectory), 1)
