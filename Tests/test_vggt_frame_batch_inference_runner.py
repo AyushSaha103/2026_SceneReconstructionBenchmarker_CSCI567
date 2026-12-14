@@ -90,7 +90,9 @@ class VggtFrameBatchInferenceRunnerTest(unittest.TestCase):
         frameIndexBatches = [[0, 1, 2, 3]]
         predictionBatches = self.runFakeInference(frameIndexBatches)
         outputDirectory = Path(self.temporaryDirectory.name) / "Outputs" / "V99" / "baseline_0300mm"
-        evaluationManifestPath = ReplicaCadParallaxSetReader.writeEvaluationManifest(str(self.setDirectory), str(outputDirectory))
+        evaluationManifestPath = ReplicaCadParallaxSetReader.writeEvaluationManifest(
+            str(self.setDirectory), str(outputDirectory), frameIndexBatches[0][0]
+        )
         evaluationResult = VggtReconstructionEvaluator.evaluateVggtPredictionBatches(
             frameIndexBatches, evaluationManifestPath, predictionBatches, str(outputDirectory)
         )

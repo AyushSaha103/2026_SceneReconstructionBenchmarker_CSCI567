@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import open3d as o3d
 from PIL import Image
 
 
@@ -60,19 +61,28 @@ class ReplicaCadParallaxSetReader:
         return f"{setDirectory.parent.name}_{setDirectory.name}"
 
     @staticmethod
-    def writeEvaluationManifest(setDirectoryPath: str, outputDirectoryPath: str) -> str:
-        """Write camera_intrinsics.json and evaluation_manifest.json into outputDirectoryPath and return the manifest path.
+    def writeEvaluationManifest(setDirectoryPath: str, outputDirectoryPath: str, firstFrameIndex: int) -> str:
+        """Write camera_intrinsics.json, evaluation_manifest.json and the reference cloud into outputDirectoryPath.
 
-        These are the files VggtReconstructionEvaluator reads. The manifest names the set's
-        ground_truth_merged.ply as the reference cloud. Nothing is written into the set folder.
+        These are the files VggtReconstructionEvaluator reads. VGGT puts its world frame at the
+        batch's first camera, so the reference is ground_truth_merged.ply moved into frame
+        firstFrameIndex's OpenCV camera frame (still meters). In Habitat's world frame the
+        evaluator's ICP starts too far from the true rotation and stalls. Nothing is written
+        into the set folder. Returns the manifest path.
         """
         setManifest = ReplicaCadParallaxSetReader.readSetManifest(setDirectoryPath)
-        referencePointCloudPath = (Path(setDirectoryPath) / "ground_truth_merged.ply").resolve()
-        if not referencePointCloudPath.is_file():
-            raise FileNotFoundError(f"Missing ground-truth cloud {referencePointCloudPath}")
+        groundTruthPointCloudPath = (Path(setDirectoryPath) / "ground_truth_merged.ply").resolve()
+        if not groundTruthPointCloudPath.is_file():
+            raise FileNotFoundError(f"Missing ground-truth cloud {groundTruthPointCloudPath}")
+        firstCameraToWorldMatrix = ReplicaCadParallaxSetReader.readGroundTruthCameras(setDirectoryPath, [firstFrameIndex])["cameraToWorldMatrices"][0]
         intrinsicMatrix = np.asarray(setManifest["intrinsics"], dtype=np.float64)
         outputDirectory = Path(outputDirectoryPath)
         outputDirectory.mkdir(parents=True, exist_ok=True)
+        referencePointCloud = o3d.io.read_point_cloud(str(groundTruthPointCloudPath))
+        referencePointCloud.transform(np.linalg.inv(firstCameraToWorldMatrix))
+        referencePointCloudPath = (outputDirectory / "reference_cloud_in_first_camera_frame.ply").resolve()
+        if not o3d.io.write_point_cloud(str(referencePointCloudPath), referencePointCloud):
+            raise RuntimeError(f"Open3D could not write {referencePointCloudPath}")
         cameraIntrinsicsPayload = {
             "full_resolution": {
                 "width": int(setManifest["width"]),
@@ -89,6 +99,8 @@ class ReplicaCadParallaxSetReader:
             "sceneId": ReplicaCadParallaxSetReader.buildSceneId(setDirectoryPath),
             "cameraIntrinsicsFilePath": "camera_intrinsics.json",
             "referencePointCloudFilePath": str(referencePointCloudPath),
+            "referenceFrameIndex": int(firstFrameIndex),
+            "groundTruthPointCloudFilePath": str(groundTruthPointCloudPath),
             "viewId": setManifest.get("viewId"),
             "scene": setManifest.get("scene"),
             "baselineMeters": setManifest.get("baselineMeters"),

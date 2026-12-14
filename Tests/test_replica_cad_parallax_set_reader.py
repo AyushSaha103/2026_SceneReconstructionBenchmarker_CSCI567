@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+import open3d as o3d
 from PIL import Image
 
 from Helpers.replica_cad_parallax_set_reader import ReplicaCadParallaxSetReader
@@ -52,17 +53,28 @@ class ReplicaCadParallaxSetReaderTest(unittest.TestCase):
     def testWriteEvaluationManifestWritesOnlyIntoOutputFolder(self) -> None:
         filesBefore = sorted(str(path) for path in self.setDirectory.rglob("*"))
         outputDirectory = Path(self.temporaryDirectory.name) / "Outputs" / "V99" / "baseline_0300mm"
-        manifestPath = Path(ReplicaCadParallaxSetReader.writeEvaluationManifest(str(self.setDirectory), str(outputDirectory)))
+        manifestPath = Path(ReplicaCadParallaxSetReader.writeEvaluationManifest(str(self.setDirectory), str(outputDirectory), 0))
         self.assertEqual(sorted(str(path) for path in self.setDirectory.rglob("*")), filesBefore)
         self.assertEqual(manifestPath, outputDirectory / "evaluation_manifest.json")
         evaluationManifest = json.loads(manifestPath.read_text(encoding="utf-8"))
         self.assertEqual(evaluationManifest["sceneId"], "V99_baseline_0300mm")
+        self.assertEqual(Path(evaluationManifest["referencePointCloudFilePath"]).parent, outputDirectory.resolve())
         self.assertTrue(Path(evaluationManifest["referencePointCloudFilePath"]).is_file())
         self.assertAlmostEqual(evaluationManifest["baselineMeters"], 0.3)
         cameraIntrinsics = json.loads((outputDirectory / evaluationManifest["cameraIntrinsicsFilePath"]).read_text(encoding="utf-8"))
         self.assertEqual(cameraIntrinsics["full_resolution"]["width"], 56)
         self.assertEqual(cameraIntrinsics["full_resolution"]["height"], 42)
         self.assertAlmostEqual(cameraIntrinsics["full_resolution"]["fx"], 40.0)
+
+    def testReferenceCloudIsMovedIntoTheFirstCameraFrame(self) -> None:
+        outputDirectory = Path(self.temporaryDirectory.name) / "Outputs"
+        manifestPath = ReplicaCadParallaxSetReader.writeEvaluationManifest(str(self.setDirectory), str(outputDirectory), 1)
+        evaluationManifest = json.loads(Path(manifestPath).read_text(encoding="utf-8"))
+        self.assertEqual(evaluationManifest["referenceFrameIndex"], 1)
+        referencePoints = np.asarray(o3d.io.read_point_cloud(evaluationManifest["referencePointCloudFilePath"]).points)
+        groundTruthPoints = np.asarray(o3d.io.read_point_cloud(str(self.setDirectory / "ground_truth_merged.ply")).points)
+        # Camera 1 sits at x = 0.1 in the ground-truth world, so its frame shifts every point by -0.1 in x.
+        np.testing.assert_allclose(referencePoints, groundTruthPoints - np.array([0.1, 0.0, 0.0]), atol=1e-9)
 
 
 if __name__ == "__main__":
