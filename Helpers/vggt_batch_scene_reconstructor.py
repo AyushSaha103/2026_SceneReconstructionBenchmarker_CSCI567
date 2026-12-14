@@ -55,6 +55,15 @@ class VggtBatchSceneReconstructor:
         if len(rgbFrameBatch) == 0:
             raise ValueError("rgbFrameBatch must contain at least one RGB frame")
         preprocessedFrameTensor = VggtBatchSceneReconstructor.preprocessRgbFrameBatchForVggt(rgbFrameBatch)
+        return VggtBatchSceneReconstructor.runVggtForwardOnPreprocessedFrameTensor(preprocessedFrameTensor, vggtModel)
+
+    @staticmethod
+    def runVggtForwardOnPreprocessedFrameTensor(preprocessedFrameTensor: torch.Tensor, vggtModel: Any) -> dict[str, Any]:
+        """Run one no-grad VGGT forward pass on an already preprocessed (S, 3, H, W) tensor.
+
+        The tensor is moved onto the device and dtype of vggtModel. The model is set to
+        eval so the returned dictionary includes images. vggtModel must already be loaded.
+        """
         modelParameter = next(vggtModel.parameters())
         preprocessedFrameTensor = preprocessedFrameTensor.to(device=modelParameter.device, dtype=modelParameter.dtype)
         vggtModel.eval()
