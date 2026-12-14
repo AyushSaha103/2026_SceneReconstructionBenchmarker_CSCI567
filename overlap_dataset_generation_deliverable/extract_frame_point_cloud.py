@@ -9,7 +9,7 @@ from Helpers.selected_frame_point_cloud_extractor import SelectedFramePointCloud
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DATASET_DIRECTORY = REPO_ROOT / "deliverable/Datasets/Normalized/ETH3D/delivery_area/camera_4"
+DATASET_DIRECTORY = REPO_ROOT / "overlap_dataset_generation_deliverable/Datasets/Normalized/ETH3D/delivery_area/camera_4"
 FRAME_NUMBER = 0
 OUTPUT_DIRECTORY = None  # Automatic fresh folder; explicit existing paths stay protected.
 SOURCE_CLOUD_KEY = "evaluationPointCloud"
@@ -23,10 +23,10 @@ def extractFramePointCloud(datasetDirectory, frameNumber, outputDirectory=None, 
     datasetDirectory = (REPO_ROOT / datasetDirectory).resolve()
     if outputDirectory is None:
         outputName = f"{datasetDirectory.parent.name}_frame_{frameNumber:06d}"
-        outputDirectory = REPO_ROOT / "deliverable/Outputs" / outputName
+        outputDirectory = REPO_ROOT / "overlap_dataset_generation_deliverable/Outputs" / outputName
         runNumber = 1
         while outputDirectory.exists():
-            outputDirectory = REPO_ROOT / "deliverable/Outputs" / f"{outputName}_run_{runNumber}"
+            outputDirectory = REPO_ROOT / "overlap_dataset_generation_deliverable/Outputs" / f"{outputName}_run_{runNumber}"
             runNumber += 1
     outputDirectory = (REPO_ROOT / outputDirectory).resolve()
     visibility = PointCloudVisibility(**(VISIBILITY_PARAMETERS if visibilityParameters is None else visibilityParameters))

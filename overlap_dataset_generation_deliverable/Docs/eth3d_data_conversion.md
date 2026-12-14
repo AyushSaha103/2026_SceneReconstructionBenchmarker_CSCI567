@@ -16,13 +16,13 @@ See [download/setup instructions](../Datasets/README.md) for commands from the
 repository root. Git tracks those instructions and the code; downloaded sources,
 normalized datasets and sampled outputs are ignored and remain on your machine.
 
-After setup, `deliverable/Datasets/Raw/ETH3D/` contains 30 source archives,
+After setup, `overlap_dataset_generation_deliverable/Datasets/Raw/ETH3D/` contains 30 source archives,
 materialized extractions and a download manifest with original URLs, locally
 computed SHA-256, file sizes, member counts and extraction checks. No external
 workspace folder is needed. The raw archives contain the complete four-camera
 rig; only camera 4 is exported/indexed for sampling.
 
-`deliverable/convert_eth3d_many_view_datasets.py` reads COLMAP-format original/undistorted
+`overlap_dataset_generation_deliverable/convert_eth3d_many_view_datasets.py` reads COLMAP-format original/undistorted
 calibration using pycolmap, then writes the common schema. To try a different
 formatting configuration, use a new `OUTPUT_DIRECTORY`; completed matching
 scenes are skipped and mismatched/incomplete outputs cause a clear error.
@@ -30,7 +30,7 @@ scenes are skipped and mismatched/incomplete outputs cause a clear error.
 ## Layout and frame fields
 
 ```text
-deliverable/Datasets/Normalized/ETH3D/
+overlap_dataset_generation_deliverable/Datasets/Normalized/ETH3D/
   catalog.json
   <scene>/
     scene.json

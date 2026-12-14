@@ -7,7 +7,7 @@ from Helpers.eth3d_training_scene_downloader import Eth3dTrainingSceneDownloader
 
 # --- Global Configuration Parameters (No CLI Args) ---
 REPO_ROOT = Path(__file__).resolve().parents[1]
-RAW_DIRECTORY = REPO_ROOT / "deliverable/Datasets/Raw/ETH3D"
+RAW_DIRECTORY = REPO_ROOT / "overlap_dataset_generation_deliverable/Datasets/Raw/ETH3D"
 REUSE_DATA_ROOT = None  # Fetch official sources; an external checkout is not required.
 SCENE_NAMES = ("delivery_area", "electro", "forest", "playground", "terrains")
 # Clean scans are the independent scene cloud; rig_scan_eval is retained for

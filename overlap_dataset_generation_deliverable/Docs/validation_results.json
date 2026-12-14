@@ -31,7 +31,7 @@
   "archiveHashesRecomputed": false,
   "sampledExamples": [
     {
-      "directory": "deliverable/Outputs/delivery_area_overlap_50pct/visible_reference",
+      "directory": "overlap_dataset_generation_deliverable/Outputs/delivery_area_overlap_50pct/visible_reference",
       "frameCount": 9,
       "sourcePointCount": 6526216,
       "combinedPointCount": 4587398,
@@ -41,7 +41,7 @@
       "samplingStatus": "within_tolerance"
     },
     {
-      "directory": "deliverable/Outputs/delivery_area_overlap_80pct/visible_reference",
+      "directory": "overlap_dataset_generation_deliverable/Outputs/delivery_area_overlap_80pct/visible_reference",
       "frameCount": 31,
       "sourcePointCount": 6526216,
       "combinedPointCount": 5128049,
@@ -51,7 +51,7 @@
       "samplingStatus": "within_tolerance"
     },
     {
-      "directory": "deliverable/Outputs/electro_overlap_80pct/visible_reference",
+      "directory": "overlap_dataset_generation_deliverable/Outputs/electro_overlap_80pct/visible_reference",
       "frameCount": 41,
       "sourcePointCount": 21126082,
       "combinedPointCount": 15784303,
@@ -61,7 +61,7 @@
       "samplingStatus": "within_tolerance"
     },
     {
-      "directory": "deliverable/Outputs/forest_overlap_80pct/visible_reference",
+      "directory": "overlap_dataset_generation_deliverable/Outputs/forest_overlap_80pct/visible_reference",
       "frameCount": 36,
       "sourcePointCount": 13173273,
       "combinedPointCount": 7979237,
@@ -71,7 +71,7 @@
       "samplingStatus": "within_tolerance"
     },
     {
-      "directory": "deliverable/Outputs/playground_overlap_80pct/visible_reference",
+      "directory": "overlap_dataset_generation_deliverable/Outputs/playground_overlap_80pct/visible_reference",
       "frameCount": 45,
       "sourcePointCount": 9691841,
       "combinedPointCount": 7669563,
@@ -81,7 +81,7 @@
       "samplingStatus": "within_tolerance"
     },
     {
-      "directory": "deliverable/Outputs/terrains_overlap_80pct/visible_reference",
+      "directory": "overlap_dataset_generation_deliverable/Outputs/terrains_overlap_80pct/visible_reference",
       "frameCount": 21,
       "sourcePointCount": 5692529,
       "combinedPointCount": 4091328,
@@ -93,7 +93,7 @@
   ],
   "singleImageExamples": [
     {
-      "directory": "deliverable/Outputs/delivery_area_frame_000000",
+      "directory": "overlap_dataset_generation_deliverable/Outputs/delivery_area_frame_000000",
       "frameCount": 1,
       "sourcePointCount": 6526216,
       "combinedPointCount": 1025760,

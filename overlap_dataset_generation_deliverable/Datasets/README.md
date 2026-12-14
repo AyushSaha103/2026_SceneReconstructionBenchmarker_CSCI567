@@ -2,7 +2,7 @@
 
 Git contains these instructions and the download/formatting code. Raw archives,
 extracted source data, normalized datasets and sampling outputs are local files
-excluded by `deliverable/.gitignore`. Existing downloads on this machine remain
+excluded by `overlap_dataset_generation_deliverable/.gitignore`. Existing downloads on this machine remain
 in place; there is no need to download them again. A fresh clone starts with this
 README and creates the remaining dataset folders when the scripts run.
 
@@ -13,10 +13,10 @@ Raw plus normalized data occupied about **32 GB** in the validated setup; allow
 additional free space for extraction and sampled point-cloud outputs.
 
 ```bash
-python3 -m venv deliverable/.venv
-deliverable/.venv/bin/python -m pip install -r deliverable/requirements-formatting.txt
-deliverable/.venv/bin/python deliverable/download_eth3d_training_scenes.py
-deliverable/.venv/bin/python deliverable/convert_eth3d_many_view_datasets.py
+python3 -m venv overlap_dataset_generation_deliverable/.venv
+overlap_dataset_generation_deliverable/.venv/bin/python -m pip install -r overlap_dataset_generation_deliverable/requirements-formatting.txt
+overlap_dataset_generation_deliverable/.venv/bin/python overlap_dataset_generation_deliverable/download_eth3d_training_scenes.py
+overlap_dataset_generation_deliverable/.venv/bin/python overlap_dataset_generation_deliverable/convert_eth3d_many_view_datasets.py
 ```
 
 The formatting requirements include the sampling dependencies, py7zr for archive
@@ -71,7 +71,7 @@ apply to the downloaded assets; cite ETH3D when reporting results.
 All paths below start at the repository root:
 
 ```text
-deliverable/Datasets/
+overlap_dataset_generation_deliverable/Datasets/
   README.md                         # Only this dataset file is tracked in Git.
   Raw/ETH3D/
     Archives/                       # 30 official .7z files
@@ -102,18 +102,18 @@ from the input depths. For geometry, field and path conventions, see the
 ## Sample frames and verify the setup
 
 ```bash
-deliverable/.venv/bin/python deliverable/sample_eth3d_frames.py
-deliverable/.venv/bin/python deliverable/validate_deliverable.py
+overlap_dataset_generation_deliverable/.venv/bin/python overlap_dataset_generation_deliverable/sample_eth3d_frames.py
+overlap_dataset_generation_deliverable/.venv/bin/python overlap_dataset_generation_deliverable/validate_deliverable.py
 ```
 
 The sampler defaults to Delivery Area at target overlap 0.8. Edit its grouped
 globals or use the API in the [main README](../README.md). Samples and visible
-reference clouds are written under `deliverable/Outputs/`, also ignored by Git.
+reference clouds are written under `overlap_dataset_generation_deliverable/Outputs/`, also ignored by Git.
 The validator checks every downloaded/formatted frame and any existing sampled
 outputs; it does not require all of the historical example outputs to exist.
 
 The small geometry/conversion test fixtures do not require downloading datasets:
 
 ```bash
-deliverable/.venv/bin/python -m unittest discover -s deliverable/Tests -t deliverable -v
+overlap_dataset_generation_deliverable/.venv/bin/python -m unittest discover -s overlap_dataset_generation_deliverable/Tests -t deliverable -v
 ```

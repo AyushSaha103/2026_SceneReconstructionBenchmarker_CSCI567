@@ -22,7 +22,7 @@ from Helpers.selected_frame_point_cloud_extractor import SelectedFramePointCloud
 
 # --- Global Configuration Parameters (No CLI Args) ---
 REPO_ROOT = Path(__file__).resolve().parents[1]
-NORMALIZED_DATASET_ROOT = REPO_ROOT / "deliverable/Datasets/Normalized/ETH3D"
+NORMALIZED_DATASET_ROOT = REPO_ROOT / "overlap_dataset_generation_deliverable/Datasets/Normalized/ETH3D"
 DATASET_NAME = "delivery_area"
 TARGET_OVERLAP = 0.8
 OVERLAP_TOLERANCE = 0.03
@@ -62,10 +62,10 @@ def sampleEth3dFrames(dataset, targetOverlap, outputDirectory=None, *, overlapTo
     if outputDirectory is None:
         sceneName = datasetDirectory.parent.name
         outputName = f"{sceneName}_overlap_{100*targetOverlap:g}pct"
-        outputDirectory = REPO_ROOT / "deliverable/Outputs" / outputName
+        outputDirectory = REPO_ROOT / "overlap_dataset_generation_deliverable/Outputs" / outputName
         runNumber = 1
         while outputDirectory.exists():
-            outputDirectory = REPO_ROOT / "deliverable/Outputs" / f"{outputName}_run_{runNumber}"
+            outputDirectory = REPO_ROOT / "overlap_dataset_generation_deliverable/Outputs" / f"{outputName}_run_{runNumber}"
             runNumber += 1
     return sampler.sampleFramesWithPointCloudViews(datasetDirectory, targetOverlap, outputDirectory,
                                                   overlapTolerance, requireTargetTolerance,

@@ -10,7 +10,7 @@ from Helpers.eth3d_many_view_dataset_converter import Eth3dManyViewDatasetConver
 
 # --- Global Configuration Parameters (No CLI Args) ---
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DATASET_ROOT = REPO_ROOT / "deliverable/Datasets"
+DATASET_ROOT = REPO_ROOT / "overlap_dataset_generation_deliverable/Datasets"
 RAW_DIRECTORY = DATASET_ROOT / "Raw/ETH3D"
 OUTPUT_DIRECTORY = DATASET_ROOT / "Normalized/ETH3D"
 SCENE_NAMES = ("delivery_area", "electro", "forest", "playground", "terrains")

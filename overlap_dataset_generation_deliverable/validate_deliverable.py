@@ -19,7 +19,7 @@ from Helpers.selected_frame_point_cloud_extractor import SelectedFramePointCloud
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-BASE_DIR = REPO_ROOT / "deliverable"
+BASE_DIR = REPO_ROOT / "overlap_dataset_generation_deliverable"
 VERIFY_ARCHIVE_HASHES = False  # True rereads all packaged source archives.
 POINT_CHUNK_SIZE = 250_000
 VISIBILITY_SAMPLES_PER_FRAME = 128

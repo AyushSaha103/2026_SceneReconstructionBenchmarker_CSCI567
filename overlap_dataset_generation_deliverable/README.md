@@ -9,7 +9,7 @@ instructions, formatting code, sampler, visibility logic and tests. Downloaded
 datasets, formatted data and generated outputs stay local and are ignored by Git.
 All five formatted scenes use **camera 4 only: 1,199 images in five streams**.
 
-Repository-relative location: `deliverable/`.
+Repository-relative location: `overlap_dataset_generation_deliverable/`.
 
 Run the commands below from the repository root. The entry points derive that
 root from their own location, so moving/cloning the repository does not require
@@ -23,11 +23,11 @@ local raw/normalized dataset occupied about 32 GB during validation; leave extra
 space for extraction and generated point clouds.
 
 ```bash
-python3 -m venv deliverable/.venv
-deliverable/.venv/bin/python -m pip install -r deliverable/requirements-formatting.txt
-deliverable/.venv/bin/python deliverable/download_eth3d_training_scenes.py
-deliverable/.venv/bin/python deliverable/convert_eth3d_many_view_datasets.py
-deliverable/.venv/bin/python deliverable/sample_eth3d_frames.py
+python3 -m venv overlap_dataset_generation_deliverable/.venv
+overlap_dataset_generation_deliverable/.venv/bin/python -m pip install -r overlap_dataset_generation_deliverable/requirements-formatting.txt
+overlap_dataset_generation_deliverable/.venv/bin/python overlap_dataset_generation_deliverable/download_eth3d_training_scenes.py
+overlap_dataset_generation_deliverable/.venv/bin/python overlap_dataset_generation_deliverable/convert_eth3d_many_view_datasets.py
+overlap_dataset_generation_deliverable/.venv/bin/python overlap_dataset_generation_deliverable/sample_eth3d_frames.py
 ```
 
 See [dataset download/setup instructions](Datasets/README.md) for the exact source
@@ -48,7 +48,7 @@ result = sampleEth3dFrames("delivery_area", 0.8)
 
 result = sampleEth3dFrames(
     "forest", 0.5,
-    outputDirectory="deliverable/Outputs/forest_overlap_50pct_trial",
+    outputDirectory="overlap_dataset_generation_deliverable/Outputs/forest_overlap_50pct_trial",
     overlapTolerance=0.03,
 )
 ```
@@ -62,7 +62,7 @@ explicit existing output folder is protected; choose a new name for that run.
 
 ## What a run contains
 
-Default example: `deliverable/Outputs/delivery_area_overlap_80pct/`.
+Default example: `overlap_dataset_generation_deliverable/Outputs/delivery_area_overlap_80pct/`.
 
 ```text
 sampled_frames.json           # entry point: selected frames and combined view
@@ -115,9 +115,9 @@ combined PLY and an explicitly downsampled inspection preview are always written
 from extract_frame_point_cloud import extractFramePointCloud
 
 view = extractFramePointCloud(
-    "deliverable/Datasets/Normalized/ETH3D/delivery_area/camera_4",
+    "overlap_dataset_generation_deliverable/Datasets/Normalized/ETH3D/delivery_area/camera_4",
     frameNumber=25,
-    outputDirectory="deliverable/Outputs/delivery_area_frame_25",
+    outputDirectory="overlap_dataset_generation_deliverable/Outputs/delivery_area_frame_25",
 )
 ```
 
@@ -156,17 +156,17 @@ does not align or evaluate VGGT predictions.
 ## Datasets and formatter
 
 - [Dataset download/setup instructions](Datasets/README.md).
-- Local normalized index after conversion: `deliverable/Datasets/Normalized/ETH3D/README.md`.
-- Local raw source assets: `deliverable/Datasets/Raw/ETH3D/`, including 30 source archives.
+- Local normalized index after conversion: `overlap_dataset_generation_deliverable/Datasets/Normalized/ETH3D/README.md`.
+- Local raw source assets: `overlap_dataset_generation_deliverable/Datasets/Raw/ETH3D/`, including 30 source archives.
 - [Formatting contract and provenance](Docs/eth3d_data_conversion.md).
 
 Raw and normalized datasets are downloaded/generated locally, and are excluded
 from Git. To set them up or resume completed matching inputs, run:
 
 ```bash
-deliverable/.venv/bin/python -m pip install -r deliverable/requirements-formatting.txt
-deliverable/.venv/bin/python deliverable/download_eth3d_training_scenes.py
-deliverable/.venv/bin/python deliverable/convert_eth3d_many_view_datasets.py
+overlap_dataset_generation_deliverable/.venv/bin/python -m pip install -r overlap_dataset_generation_deliverable/requirements-formatting.txt
+overlap_dataset_generation_deliverable/.venv/bin/python overlap_dataset_generation_deliverable/download_eth3d_training_scenes.py
+overlap_dataset_generation_deliverable/.venv/bin/python overlap_dataset_generation_deliverable/convert_eth3d_many_view_datasets.py
 ```
 
 The downloader/formatter safely skip completed matching inputs; a changed camera
@@ -182,7 +182,7 @@ test wrapper preserve that boundary; no duplicate-runtime override is needed.
 ## Validation and layout
 
 ```bash
-deliverable/.venv/bin/python -m unittest discover -s deliverable/Tests -t deliverable -v
+overlap_dataset_generation_deliverable/.venv/bin/python -m unittest discover -s overlap_dataset_generation_deliverable/Tests -t deliverable -v
 ```
 
 See [validation results](Docs/validation.md) for analytic fixtures, package/path
@@ -193,7 +193,7 @@ and [diagram](Docs/architecture_diagram_conventions.md) conventions are included
 Native vendored RoMa names are preserved for provenance.
 
 After dataset setup, to recheck every local frame and existing generated view association, run
-`deliverable/.venv/bin/python deliverable/validate_deliverable.py`. Set its `VERIFY_ARCHIVE_HASHES` global
+`overlap_dataset_generation_deliverable/.venv/bin/python overlap_dataset_generation_deliverable/validate_deliverable.py`. Set its `VERIFY_ARCHIVE_HASHES` global
 to true for an additional full read/check of all source archive hashes.
 
 Driver configuration and relative API input/output paths are anchored to the

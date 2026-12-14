@@ -1,4 +1,4 @@
-Run from the repository root with: deliverable/.venv/bin/python -m unittest discover -s deliverable/Tests -t deliverable -v
+Run from the repository root with: overlap_dataset_generation_deliverable/.venv/bin/python -m unittest discover -s overlap_dataset_generation_deliverable/Tests -t deliverable -v
 Temporary test directories are abbreviated as <temporary-test-directory>.
 
 testColmapConversionCasesInSeparateProcess (Tests.test_eth3d_dataset_conversion.Eth3dConversionProcessTests.testColmapConversionCasesInSeparateProcess) ... ok
