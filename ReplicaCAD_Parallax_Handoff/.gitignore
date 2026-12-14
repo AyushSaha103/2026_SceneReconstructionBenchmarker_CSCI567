@@ -1,0 +1,8 @@
+.conda/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.partial
+.*.staging/
+# Examples/ and the five scene asset subsets are intentionally included.

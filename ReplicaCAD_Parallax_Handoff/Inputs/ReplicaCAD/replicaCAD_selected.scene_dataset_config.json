@@ -1,0 +1,45 @@
+{
+  "stages": {
+    "default_attributes": {
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "front": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "paths": {
+      ".json": [
+        "configs/stages"
+      ]
+    }
+  },
+  "articulated_objects": {
+    "paths": {
+      ".urdf": [
+        "urdf/*/"
+      ]
+    }
+  },
+  "scene_instances": {
+    "default_attributes": {
+      "default_lighting": "no_lights"
+    },
+    "paths": {
+      ".json": [
+        "configs/scenes"
+      ]
+    }
+  },
+  "navmesh_instances": {
+    "Baked_sc0_staging_00": "navmeshes/Baked_sc0_staging_00.navmesh",
+    "Baked_sc0_staging_10": "navmeshes/Baked_sc0_staging_10.navmesh",
+    "Baked_sc1_staging_10": "navmeshes/Baked_sc1_staging_10.navmesh",
+    "Baked_sc2_staging_10": "navmeshes/Baked_sc2_staging_10.navmesh",
+    "Baked_sc3_staging_20": "navmeshes/Baked_sc3_staging_20.navmesh"
+  }
+}

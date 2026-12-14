@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "viewId": "V24",
+  "scene": "Baked_sc2_staging_10",
+  "anchor": {
+    "position": [
+      -0.017344757914543152,
+      1.5507735311985016,
+      0.8619531989097595
+    ],
+    "yawDegrees": -147.90141048419505,
+    "pitchDegrees": -10.0,
+    "selectionAttempt": 209
+  },
+  "imageCount": 10,
+  "baselineMeters": 0.25,
+  "actualMaxPairBaselineMeters": 0.2500000098678543,
+  "yawSweepDegrees": 10.0,
+  "width": 518,
+  "height": 392,
+  "cameras": "cameras.npz",
+  "intrinsics": [
+    [
+      369.8903337462077,
+      0.0,
+      258.5
+    ],
+    [
+      0.0,
+      369.8903337462077,
+      195.5
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "rgb": "rgb/00.png",
+      "depth": "depth/00.npz",
+      "pointCloud": "point_clouds/00.ply",
+      "pointCount": 12707,
+      "validReferenceSampleCount": 12707,
+      "visibleReferenceSampleCount": 12707,
+      "referenceVisibleFraction": 1.0,
+      "triangulationAngleDegreesMedian": 0.0,
+      "triangulationAngleDegreesP90": 0.0
+    },
+    {
+      "index": 1,
+      "rgb": "rgb/01.png",
+      "depth": "depth/01.npz",
+      "pointCloud": "point_clouds/01.ply",
+      "pointCount": 12729,
+      "validReferenceSampleCount": 12707,
+      "visibleReferenceSampleCount": 12337,
+      "referenceVisibleFraction": 0.9708821909183915,
+      "triangulationAngleDegreesMedian": 0.3002798068946535,
+      "triangulationAngleDegreesP90": 0.5328710266548
+    },
+    {
+      "index": 2,
+      "rgb": "rgb/02.png",
+      "depth": "depth/02.npz",
+      "pointCloud": "point_clouds/02.ply",
+      "pointCount": 12733,
+      "validReferenceSampleCount": 12707,
+      "visibleReferenceSampleCount": 12080,
+      "referenceVisibleFraction": 0.9506571181238688,
+      "triangulationAngleDegreesMedian": 0.5934636699452013,
+      "triangulationAngleDegreesP90": 1.0639903617949784
+    },
+    {
+      "index": 3,
+      "rgb": "rgb/03.png",
+      "depth": "depth/03.npz",
+      "pointCloud": "point_clouds/03.ply",
+      "pointCount": 12736,
+      "validReferenceSampleCount": 12707,
+      "visibleReferenceSampleCount": 11899,
+      "referenceVisibleFraction": 0.936413000708271,
+      "triangulationAngleDegreesMedian": 0.8822874583446363,
+      "triangulationAngleDegreesP90": 1.5932477792593212
+    },
+    {
+      "index": 4,
+      "rgb": "rgb/04.png",
+      "depth": "depth/04.npz",
+      "pointCloud": "point_clouds/04.ply",
+      "pointCount": 12734,
+      "validReferenceSampleCount": 12707,
+      "visibleReferenceSampleCount": 11637,
+      "referenceVisibleFraction": 0.9157944440072401,
+      "triangulationAngleDegreesMedian": 1.1616174033421767,
+      "triangulationAngleDegreesP90": 2.120182678704769
+    },
+    {
+      "index": 5,
+      "rgb": "rgb/05.png",
+      "depth": "depth/05.npz",
+      "pointCloud": "point_clouds/05.ply",
+      "pointCount": 12736,
+      "validReferenceSampleCount": 12707,
+      "visibleReferenceSampleCount": 11454,
+      "referenceVisibleFraction": 0.9013929330290391,
+      "triangulationAngleDegreesMedian": 1.4421136734851956,
+      "triangulationAngleDegreesP90": 2.6448901777519738
+    },
+    {
+      "index": 6,
+      "rgb": "rgb/06.png",
+      "depth": "depth/06.npz",
+      "pointCloud": "point_clouds/06.ply",
+      "pointCount": 12736,
+      "validReferenceSampleCount": 12707,
+      "visibleReferenceSampleCount": 11237,
+      "referenceVisibleFraction": 0.8843157314865822,
+      "triangulationAngleDegreesMedian": 1.7107585117718431,
+      "triangulationAngleDegreesP90": 3.1669479055414262
+    },
+    {
+      "index": 7,
+      "rgb": "rgb/07.png",
+      "depth": "depth/07.npz",
+      "pointCloud": "point_clouds/07.ply",
+      "pointCount": 12738,
+      "validReferenceSampleCount": 12707,
+      "visibleReferenceSampleCount": 11050,
+      "referenceVisibleFraction": 0.8695994333831746,
+      "triangulationAngleDegreesMedian": 1.9767264263820163,
+      "triangulationAngleDegreesP90": 3.6872256323536914
+    },
+    {
+      "index": 8,
+      "rgb": "rgb/08.png",
+      "depth": "depth/08.npz",
+      "pointCloud": "point_clouds/08.ply",
+      "pointCount": 12737,
+      "validReferenceSampleCount": 12707,
+      "visibleReferenceSampleCount": 10860,
+      "referenceVisibleFraction": 0.8546470449358621,
+      "triangulationAngleDegreesMedian": 2.240769683249329,
+      "triangulationAngleDegreesP90": 4.204958058851175
+    },
+    {
+      "index": 9,
+      "rgb": "rgb/09.png",
+      "depth": "depth/09.npz",
+      "pointCloud": "point_clouds/09.ply",
+      "pointCount": 12740,
+      "validReferenceSampleCount": 12707,
+      "visibleReferenceSampleCount": 10675,
+      "referenceVisibleFraction": 0.8400881403950579,
+      "triangulationAngleDegreesMedian": 2.5090812157447933,
+      "triangulationAngleDegreesP90": 4.718571324095671
+    }
+  ],
+  "depthConvention": "Optical-axis Z in meters, float32; zero invalid. NPZ key: depth.",
+  "pointClouds": {
+    "merged": "ground_truth_merged.ply",
+    "arraysWithProvenance": "ground_truth_points.npz",
+    "pixelStride": 4,
+    "definition": "Concatenated per-frame GT visible-surface samples; duplicates retained, no voxel fusion or hidden-surface completion."
+  },
+  "visibility": {
+    "pixelStride": 4,
+    "absoluteDepthToleranceMeters": 0.03,
+    "relativeDepthTolerance": 0.01,
+    "definition": "Starting-view samples reprojected into target and checked against target depth."
+  }
+}

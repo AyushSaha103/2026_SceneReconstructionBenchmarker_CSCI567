@@ -1,0 +1,735 @@
+{
+  "repository": "ai-habitat/ReplicaCAD_baked_lighting",
+  "requestedRevision": "v1.6",
+  "resolvedCommit": "d06dc45bf0e183a8fabe7927e959f6f5d8565979",
+  "selectedScenes": [
+    "Baked_sc0_staging_00",
+    "Baked_sc0_staging_10",
+    "Baked_sc1_staging_10",
+    "Baked_sc2_staging_10",
+    "Baked_sc3_staging_20"
+  ],
+  "license": "CC-BY-4.0; see LICENSE.txt",
+  "files": [
+    {
+      "type": "file",
+      "oid": "7319f4f44bbd7d2815299b0921089347b0ca9dc9",
+      "size": 1421,
+      "path": "LICENSE.txt"
+    },
+    {
+      "type": "file",
+      "oid": "80f736bb04bca740568ed1ecca9c074ac76f771c",
+      "size": 3733,
+      "path": "README.md"
+    },
+    {
+      "type": "file",
+      "oid": "1abad97afc0e8354075245e5e78240fcf86a85a0",
+      "size": 2664,
+      "path": "configs/scenes/Baked_sc0_staging_00.scene_instance.json"
+    },
+    {
+      "type": "file",
+      "oid": "9ed2430afab4ab7a3710f84fa375a6e08910776b",
+      "size": 2667,
+      "path": "configs/scenes/Baked_sc0_staging_10.scene_instance.json"
+    },
+    {
+      "type": "file",
+      "oid": "74d4985a80d655685522d267de283d300fb6f990",
+      "size": 2636,
+      "path": "configs/scenes/Baked_sc1_staging_10.scene_instance.json"
+    },
+    {
+      "type": "file",
+      "oid": "d38d218b4069b0b339ec2acb003d61d3d660c25f",
+      "size": 2635,
+      "path": "configs/scenes/Baked_sc2_staging_10.scene_instance.json"
+    },
+    {
+      "type": "file",
+      "oid": "c15dbaf9f4ea14d409611fec42103ebc652ec80b",
+      "size": 2645,
+      "path": "configs/scenes/Baked_sc3_staging_20.scene_instance.json"
+    },
+    {
+      "type": "file",
+      "oid": "8a1f1b84e8a610194fd01863bb33ff6e2acba168",
+      "size": 16794,
+      "path": "configs/stages/Baked_sc0_staging_00.stage_config.json"
+    },
+    {
+      "type": "file",
+      "oid": "ceb9c53b2e6a843417506e48b0c01da8303bf2a9",
+      "size": 17080,
+      "path": "configs/stages/Baked_sc0_staging_10.stage_config.json"
+    },
+    {
+      "type": "file",
+      "oid": "68d1757a931862e697ce55e67b8e1047eb4e5b86",
+      "size": 17076,
+      "path": "configs/stages/Baked_sc1_staging_10.stage_config.json"
+    },
+    {
+      "type": "file",
+      "oid": "e239fc761804006aac935b14fca6de68ff3f28b4",
+      "size": 17087,
+      "path": "configs/stages/Baked_sc2_staging_10.stage_config.json"
+    },
+    {
+      "type": "file",
+      "oid": "6d6f8ee9423064d10d74da9a4758bddb4a11e39a",
+      "size": 16394,
+      "path": "configs/stages/Baked_sc3_staging_20.stage_config.json"
+    },
+    {
+      "type": "file",
+      "oid": "7ecf38e5c82992feef2199d8e3cc53075582bd48",
+      "size": 7948,
+      "path": "navmeshes/Baked_sc0_staging_00.navmesh"
+    },
+    {
+      "type": "file",
+      "oid": "d967f6136b63587f67227d0097549554573f7fbd",
+      "size": 7912,
+      "path": "navmeshes/Baked_sc0_staging_10.navmesh"
+    },
+    {
+      "type": "file",
+      "oid": "ae9c6d0df5feffcfa7036e77a81515cf609a6de7",
+      "size": 6496,
+      "path": "navmeshes/Baked_sc1_staging_10.navmesh"
+    },
+    {
+      "type": "file",
+      "oid": "b7f05b4a5cb75dab9604acf3b1fd7f848ffc3559",
+      "size": 6752,
+      "path": "navmeshes/Baked_sc2_staging_10.navmesh"
+    },
+    {
+      "type": "file",
+      "oid": "a0dc31a4d0906f3680db3fd53d6c322f742622cd",
+      "size": 7672,
+      "path": "navmeshes/Baked_sc3_staging_20.navmesh"
+    },
+    {
+      "type": "file",
+      "oid": "1be896d002e2993580fa17270199a7e042e0e116",
+      "size": 13232,
+      "path": "navmeshes_default/Baked_sc0_staging_00.navmesh"
+    },
+    {
+      "type": "file",
+      "oid": "10fb189d41439351560ed46fa5c52aab9c09619d",
+      "size": 12344,
+      "path": "navmeshes_default/Baked_sc0_staging_10.navmesh"
+    },
+    {
+      "type": "file",
+      "oid": "454eaef73d965457f36497ba5db5748ef5ad2332",
+      "size": 9068,
+      "path": "navmeshes_default/Baked_sc1_staging_10.navmesh"
+    },
+    {
+      "type": "file",
+      "oid": "e140b020a850a7ea622ea887551302ae9ee1c16f",
+      "size": 9924,
+      "path": "navmeshes_default/Baked_sc2_staging_10.navmesh"
+    },
+    {
+      "type": "file",
+      "oid": "d6b5008f6e98896e67f503a1d464d10bad746e6a",
+      "size": 12064,
+      "path": "navmeshes_default/Baked_sc3_staging_20.navmesh"
+    },
+    {
+      "type": "file",
+      "oid": "4f4901acb2279a42aaae29a34246d1b4bd428f55",
+      "size": 7887,
+      "path": "replicaCAD_baked.scene_dataset_config.json"
+    },
+    {
+      "type": "file",
+      "oid": "6ef67a69085367af35a52c44bb6de37407bbff4f",
+      "size": 3011740,
+      "lfs": {
+        "oid": "4571994a79be234ce809d85765e02232d30ddd09a29f0a7b1aae65db5444fd53",
+        "size": 3011740,
+        "pointerSize": 132
+      },
+      "xetHash": "04bf05cc9fb790e06d4e592315db8defe970cde4308293319c22c4e724d6124f",
+      "path": "stages/Baked_sc0_staging_00.glb"
+    },
+    {
+      "type": "file",
+      "oid": "c9d673b4147c6f114c937abc1d03d1055d4c7d07",
+      "size": 3006860,
+      "lfs": {
+        "oid": "342a456e53cb542c463df57f95b1e9a6fde3cf367a806d6aa56156f282c216be",
+        "size": 3006860,
+        "pointerSize": 132
+      },
+      "xetHash": "8b7b598193602ab568a5212b2a8141f011c3b5569e5e90a868a0958d6c7c1588",
+      "path": "stages/Baked_sc0_staging_10.glb"
+    },
+    {
+      "type": "file",
+      "oid": "20b81a86004bf935dab870337e14e9fbb9ff6ce0",
+      "size": 3035100,
+      "lfs": {
+        "oid": "1aa871c22c402e861f8d2cb554c54d6e22ea27b34ac584f65ce43613292cf721",
+        "size": 3035100,
+        "pointerSize": 132
+      },
+      "xetHash": "647731d4f7963fa25bfba6af40521bdcf06525b4f0da459696007f6e1ef1e9ce",
+      "path": "stages/Baked_sc1_staging_10.glb"
+    },
+    {
+      "type": "file",
+      "oid": "e510b504809ce80d9a41d64316ba5d597d85f766",
+      "size": 4474736,
+      "lfs": {
+        "oid": "9e42845cf57c237dd0bfdc5cbd081602d5f3e7aaee084e0360bc093e0e1c8831",
+        "size": 4474736,
+        "pointerSize": 132
+      },
+      "xetHash": "1cc610c8dfeb7a30923a2411d19a07ff06f7318aa27a58112e43d70598c174f0",
+      "path": "stages/Baked_sc2_staging_10.glb"
+    },
+    {
+      "type": "file",
+      "oid": "fc3831b6997086850e4e044124048eb24f5cc994",
+      "size": 2981148,
+      "lfs": {
+        "oid": "e41f317aea69a3bbe39e752acdb2d37f9517edb1ad4e609e3fb795857a653e84",
+        "size": 2981148,
+        "pointerSize": 132
+      },
+      "xetHash": "d746ceb16dc5d5cd7a087741e29047adc3830265567bf6efbee6e984bd8f450f",
+      "path": "stages/Baked_sc3_staging_20.glb"
+    },
+    {
+      "type": "file",
+      "oid": "b66a559acbf46063f48b795ea1903ad170de0e71",
+      "size": 798,
+      "path": "urdf/cabinet/cabinet.ao_config.json"
+    },
+    {
+      "type": "file",
+      "oid": "aaa38222cc8cea6ce897aacd01d39ec5587ab165",
+      "size": 168352,
+      "lfs": {
+        "oid": "5a3bbf2eba0afb7bbb5c6c741588f8ccd3c2e86b721223be360853d252d52cb4",
+        "size": 168352,
+        "pointerSize": 131
+      },
+      "xetHash": "4d2575cf14fac043f366f99a11db59c109a2b332217a6c52a65e1966cd9741a3",
+      "path": "urdf/cabinet/cabinet.glb"
+    },
+    {
+      "type": "file",
+      "oid": "0d395a1c61c40e647ba5bdd2291289435f7a204e",
+      "size": 3371,
+      "path": "urdf/cabinet/cabinet.urdf"
+    },
+    {
+      "type": "file",
+      "oid": "7b0e11bbc1e1dbf45bee8f2a1265c026ae399dae",
+      "size": 3321,
+      "path": "urdf/cabinet/cabinet_dynamic.urdf"
+    },
+    {
+      "type": "file",
+      "oid": "89e1b33b0d35d267aa339a631dd29ceed1a8d120",
+      "size": 138044,
+      "lfs": {
+        "oid": "9e1f228acf19c13c43fc2a7aa695b7739b4b7cdb2cf3b7f70bfa7655dd377e29",
+        "size": 138044,
+        "pointerSize": 131
+      },
+      "xetHash": "15b66301913653cef0af2520be427c4e4b110cafa3282ab882e34402d3c84c5f",
+      "path": "urdf/cabinet/door.glb"
+    },
+    {
+      "type": "file",
+      "oid": "935594707dd80d5d7e42e84358dfb4f5427f2121",
+      "size": 27933,
+      "lfs": {
+        "oid": "f44f52b520d41e66834bef083af00ef2e92fbeb141eb6d13a6af8c99dbb873f3",
+        "size": 27933,
+        "pointerSize": 130
+      },
+      "xetHash": "82c49f0191b8f6b51134a5425d4defe50e736a76ccb553dace9da0b555281dad",
+      "path": "urdf/chest_of_drawers/Bake_Dresser.png"
+    },
+    {
+      "type": "file",
+      "oid": "17d4ec91b715408443c34cdb2054cd53458e2c2f",
+      "size": 3085,
+      "path": "urdf/chest_of_drawers/chestOfDrawers_01.ao_config.json"
+    },
+    {
+      "type": "file",
+      "oid": "e32905e45715fed35a49e2910e57475d262df439",
+      "size": 13585,
+      "path": "urdf/chest_of_drawers/chestOfDrawers_01.urdf"
+    },
+    {
+      "type": "file",
+      "oid": "e2fc90e635da1b3e5acbd24349b69e36205eb73c",
+      "size": 13475,
+      "path": "urdf/chest_of_drawers/chestOfDrawers_01_dynamic.urdf"
+    },
+    {
+      "type": "file",
+      "oid": "0759a5ab704e051552bf0a7a09ee9b42360e98ef",
+      "size": 15748,
+      "lfs": {
+        "oid": "9333868c6ad828db40aee772939d3ece005db8f1ee47c05da93aaea61c22e969",
+        "size": 15748,
+        "pointerSize": 130
+      },
+      "xetHash": "c9e64908316258671af6a6cec8f75334f4aae7d0e48121d4f23f37cde173f277",
+      "path": "urdf/chest_of_drawers/chestOfDrawers_DrawerBot.glb"
+    },
+    {
+      "type": "file",
+      "oid": "63b683d4e09cdc8d0792a1a1407df2f7163215a4",
+      "size": 16000,
+      "lfs": {
+        "oid": "58c3880277285c7a1a6669bc28cd56ee48c17e25351519ea4bf1e04911a7616f",
+        "size": 16000,
+        "pointerSize": 130
+      },
+      "xetHash": "8d06620c66d65322ee369e1261e739d855a0d1e5639647655967da2cfc4ac74b",
+      "path": "urdf/chest_of_drawers/chestOfDrawers_DrawerMid.glb"
+    },
+    {
+      "type": "file",
+      "oid": "5243d66f23afb18e80281535bd13275dff04d496",
+      "size": 15748,
+      "lfs": {
+        "oid": "1b2933ad7a1eb77f571a8f106a0ae5e4cef11bf2fe15802072bec924ae3987ad",
+        "size": 15748,
+        "pointerSize": 130
+      },
+      "xetHash": "44dfdad3f50014657c0aaa80d91416e38c3489146646d1b71976c5e849f05706",
+      "path": "urdf/chest_of_drawers/chestOfDrawers_DrawerTop.glb"
+    },
+    {
+      "type": "file",
+      "oid": "0b540b24e59b669f165173839e0795788be8742b",
+      "size": 23224,
+      "lfs": {
+        "oid": "14140c7c5248d1718ecab85c88224fc9ffb019e679284e02757003b23d6bd93a",
+        "size": 23224,
+        "pointerSize": 130
+      },
+      "xetHash": "af0244ccb058862888d2ea29c201131130da702259b76b99bfc9c6899e5d8fa1",
+      "path": "urdf/chest_of_drawers/chestOfDrawers_base.glb"
+    },
+    {
+      "type": "file",
+      "oid": "54a2f1f47c87e03aebc452a39689e2817cf97838",
+      "size": 593143,
+      "lfs": {
+        "oid": "a766cc57334211fb2193d41a57e1a04d6d5145ccef89c73197fc7b451c93307e",
+        "size": 593143,
+        "pointerSize": 131
+      },
+      "xetHash": "dc0a667a72daadbb998031f9c3210f02aec4201e839ff2388689d36c5ebc3209",
+      "path": "urdf/doors/Image_0.png"
+    },
+    {
+      "type": "file",
+      "oid": "604b21fa1d7731c0b75e91ad31608b572b54ead5",
+      "size": 126708,
+      "lfs": {
+        "oid": "1bc3b0e677129fc58ba6ee19dd7e8b2819edece23835b62f1fa52ea020f7463e",
+        "size": 126708,
+        "pointerSize": 131
+      },
+      "xetHash": "88d16b2e5a49f7a24d64a48a9e2868b51e790cb82123430cf2c668c255285c2e",
+      "path": "urdf/doors/door1.glb"
+    },
+    {
+      "type": "file",
+      "oid": "01b094ead8b06bf85ebd1e56b246ad511b77df37",
+      "size": 981,
+      "path": "urdf/doors/door1.urdf"
+    },
+    {
+      "type": "file",
+      "oid": "f2a6edd286bc09f40a217c1b1953e7ac23ad779e",
+      "size": 135552,
+      "lfs": {
+        "oid": "c469215d52299dfb0757f53401412c0ea4b141677b3882c3c3621b50d878d109",
+        "size": 135552,
+        "pointerSize": 131
+      },
+      "xetHash": "e790b067f971ac715441fed63d21557cbcf306b800bedabbdf67c8f3db7ac950",
+      "path": "urdf/doors/door2.glb"
+    },
+    {
+      "type": "file",
+      "oid": "c62f796c2adc44d6985d2c5f798c91fd30bf5081",
+      "size": 989,
+      "path": "urdf/doors/door2.urdf"
+    },
+    {
+      "type": "file",
+      "oid": "8149c4231eb7210f7d436c498ef396852cc22109",
+      "size": 128236,
+      "lfs": {
+        "oid": "b049fc86c74ce1e6a35ccc1d882fd05d5eb2ab324778924ca4a7334999a44a81",
+        "size": 128236,
+        "pointerSize": 131
+      },
+      "xetHash": "5f1402d91cf244b10eca1dba85ba6e6f3295ef5cc1097abe8c2423126c5760d7",
+      "path": "urdf/doors/door3.glb"
+    },
+    {
+      "type": "file",
+      "oid": "6fdebbe988f5a2335444069fe16f39adbc9c22a1",
+      "size": 982,
+      "path": "urdf/doors/door3.urdf"
+    },
+    {
+      "type": "file",
+      "oid": "29dea8da895153ee850d785e0f315765e7691c97",
+      "size": 149720,
+      "lfs": {
+        "oid": "6826403e6e6ede01dec79eb67d8a0396e5d4dbffa16660940b59bf078e39c1e1",
+        "size": 149720,
+        "pointerSize": 131
+      },
+      "xetHash": "17715fc69683455380b7f40ec2308d520c706b142ad756fa31f6a0ae48bc24bd",
+      "path": "urdf/doors/double_door_L.glb"
+    },
+    {
+      "type": "file",
+      "oid": "636cdb9beb50a66fb942dba0b380339d8ef56fdd",
+      "size": 150412,
+      "lfs": {
+        "oid": "1a4b89f85b84f8484ce5fc98027f954d1f4ae4ba3c161e4b1e189646dd8652eb",
+        "size": 150412,
+        "pointerSize": 131
+      },
+      "xetHash": "db915e3b4025fe311b427b090df1161082f4297f2d1789e8b6166c140c57ff9e",
+      "path": "urdf/doors/double_door_R.glb"
+    },
+    {
+      "type": "file",
+      "oid": "e5221b88d5ee86023955382496dc66b51badcd45",
+      "size": 2106,
+      "path": "urdf/doors/doubledoor.urdf"
+    },
+    {
+      "type": "file",
+      "oid": "beb4bcb4ab8a1e9c7110d9de936fa383cc787cbf",
+      "size": 613535,
+      "lfs": {
+        "oid": "74eecb1de186f8491ebbd81202aff1df5c33f8ab97e2ed67d5015dd4ce6aaf0a",
+        "size": 613535,
+        "pointerSize": 131
+      },
+      "xetHash": "4b8fe8028a9accb2fc14a6041ba35d2f5adc7d70c95e9e1635d6f285bfec6c3a",
+      "path": "urdf/fridge/Bake_v2.png"
+    },
+    {
+      "type": "file",
+      "oid": "9d86bbbd9a6cf61b8cafd980abbf5fd09421ce81",
+      "size": 198268,
+      "lfs": {
+        "oid": "f3dab2dbf97047bd52bf0f5cbfc2de009aaa18de8254fe1d8678f0b17635e02b",
+        "size": 198268,
+        "pointerSize": 131
+      },
+      "xetHash": "c26996a6d7c91071d0adcc896240771bdbcbdf1bc43ce8a66644aa862a847425",
+      "path": "urdf/fridge/body_brighter1.glb"
+    },
+    {
+      "type": "file",
+      "oid": "c323a4173292fff650862caf870d0351a0652b89",
+      "size": 196044,
+      "lfs": {
+        "oid": "8dfc92fdd03953d3161f1923307d015b0f386abb785fa5d3ded780ef2f623db6",
+        "size": 196044,
+        "pointerSize": 131
+      },
+      "xetHash": "eedd0d3e9e2d9d4e5299a365047ec2307acc7691da9b6a2bb8a9b3ab69eb73a3",
+      "path": "urdf/fridge/body_brighter2.glb"
+    },
+    {
+      "type": "file",
+      "oid": "fccc16cdc76882e306f6693ea7588a89be072532",
+      "size": 190264,
+      "lfs": {
+        "oid": "63469e253807cce9a1897bc3ae2043bfbc8031090358e99faf5096cda76bfb51",
+        "size": 190264,
+        "pointerSize": 131
+      },
+      "xetHash": "24d25c3cc0bf9bddffbd09d0dcfd8b1973f26dfa01c6565e7e6f176160733128",
+      "path": "urdf/fridge/body_brighter3.glb"
+    },
+    {
+      "type": "file",
+      "oid": "29fd0de2d556c579332c9e597dfc29c63ab94ca1",
+      "size": 151988,
+      "lfs": {
+        "oid": "1be75d80bebc7fd66e0bfa074e759d1d713336e11e693b4c28bb87944ea59b10",
+        "size": 151988,
+        "pointerSize": 131
+      },
+      "xetHash": "e10eef91e20059553fc10f78ab1352c90d45af3d8895aa1e0a82e08fd7a35ef7",
+      "path": "urdf/fridge/bottom_door_brighter1.glb"
+    },
+    {
+      "type": "file",
+      "oid": "6bd85a0e9097cf45a7e53da4cb412ba9bea23ddc",
+      "size": 149764,
+      "lfs": {
+        "oid": "3f2a9008e2c3a91dc810f0e79ecc588f74afc2bb547d3360771d09a5aa58b338",
+        "size": 149764,
+        "pointerSize": 131
+      },
+      "xetHash": "1d419e44ae05cac6fc4e6d575ed1cc6ecf1d7c562ab66b9548e9cb96ce8554b4",
+      "path": "urdf/fridge/bottom_door_brighter2.glb"
+    },
+    {
+      "type": "file",
+      "oid": "710c4b3919998520a168b19e1aa619b401df6c24",
+      "size": 143984,
+      "lfs": {
+        "oid": "571388e001e7926aa6c0019d1bef03485c922b30980ed444f322631229820547",
+        "size": 143984,
+        "pointerSize": 131
+      },
+      "xetHash": "51143bf973bd4a32d9b63394f5a84bbbce5737e66d356c69034acfdd688361c4",
+      "path": "urdf/fridge/bottom_door_brighter3.glb"
+    },
+    {
+      "type": "file",
+      "oid": "b447a156886688fdc948494ab39e41a58712b731",
+      "size": 2269,
+      "path": "urdf/fridge/fridge.ao_config.json"
+    },
+    {
+      "type": "file",
+      "oid": "3f3f21aa99bb1ff1d90d17900b006e579367988e",
+      "size": 4510,
+      "path": "urdf/fridge/fridge.urdf"
+    },
+    {
+      "type": "file",
+      "oid": "8f1ce5b12ea186176c2370d74ea7077e5c5c495a",
+      "size": 4410,
+      "path": "urdf/fridge/fridge_dynamic.urdf"
+    },
+    {
+      "type": "file",
+      "oid": "9159934587a073930d37514578ab37526f97c720",
+      "size": 274856,
+      "lfs": {
+        "oid": "e70aed5bcebc213c6fbab44f6197ba99d8da6535d2a3ddace90979d43f386cc3",
+        "size": 274856,
+        "pointerSize": 131
+      },
+      "xetHash": "990767c512da88620d64915a917852d5d91e7491c8e84b3b2bbfea629bd8edf5",
+      "path": "urdf/fridge/top_door_brighter1.glb"
+    },
+    {
+      "type": "file",
+      "oid": "9b119228cb32ab49f61da3ec5a79d75ec3fa4e30",
+      "size": 272632,
+      "lfs": {
+        "oid": "80dda3235931cfb4c74cf4aec6f4ec454a7111170f987140d2fb02f481f30aed",
+        "size": 272632,
+        "pointerSize": 131
+      },
+      "xetHash": "ff765a6bd8316685dc9eca4b90c467356350d3433223d027beb8d374afd3829a",
+      "path": "urdf/fridge/top_door_brighter2.glb"
+    },
+    {
+      "type": "file",
+      "oid": "744435c73da78af09cfb79c05f5e8dc9406ede01",
+      "size": 266852,
+      "lfs": {
+        "oid": "773f67973d7c01f594880ad0c09c7ac04d68c563ebdf34d4255d3d59c0ed8e4d",
+        "size": 266852,
+        "pointerSize": 131
+      },
+      "xetHash": "d94b6a0f7550a5e5f1e0c2753bbcb890c57ee898e6805198d99ba064d2865b50",
+      "path": "urdf/fridge/top_door_brighter3.glb"
+    },
+    {
+      "type": "file",
+      "oid": "c53b4c2b0f88d0293f10da5f6a2fc14095bfb608",
+      "size": 1985077,
+      "lfs": {
+        "oid": "7f9089046ca558741806998f4ac84654cb31369598f0caa24ebf138a8f441e8a",
+        "size": 1985077,
+        "pointerSize": 132
+      },
+      "xetHash": "ededfa780a9d94b4a26da8bbc55c5934cca7bf6ebdff3fda3862cb895296ad68",
+      "path": "urdf/kitchen_counter/Bake_Dresser.png"
+    },
+    {
+      "type": "file",
+      "oid": "8267512537aa20e17c23a1bf2ae53c53c3702ba1",
+      "size": 208980,
+      "lfs": {
+        "oid": "738e8e7a3317ff2f6ae69c806ba0908cd68d91f01c013ed885e07f6a0021dedc",
+        "size": 208980,
+        "pointerSize": 131
+      },
+      "xetHash": "1499d384edb3b7eeb54765adab3cae7f8f032b980726250659f0555dfcd8c8dd",
+      "path": "urdf/kitchen_counter/drawer1.glb"
+    },
+    {
+      "type": "file",
+      "oid": "147e0ddd2f2dc0852cecf54c926dfb3baa165e49",
+      "size": 208980,
+      "lfs": {
+        "oid": "fd713617d8d98c9f2ab11a8cbee0f59ce992b63eb5fe270a9f1bf613c46203c6",
+        "size": 208980,
+        "pointerSize": 131
+      },
+      "xetHash": "0f43a808400d83a6067a290c0a51a1b85ead9544cc9f22ed2e3dbf4badce1c38",
+      "path": "urdf/kitchen_counter/drawer2.glb"
+    },
+    {
+      "type": "file",
+      "oid": "d6f4245f1ba318b2194716c85a9a1d800e7a0882",
+      "size": 209040,
+      "lfs": {
+        "oid": "ebebc77119e90c0764f2c28a5b8427bfb0321dd3ea30b20a4ead3a7d4fc4a75e",
+        "size": 209040,
+        "pointerSize": 131
+      },
+      "xetHash": "ced1a93b102c8d9c8d4214a35be389b836babcadf3019bee5fdc0181437ec2ed",
+      "path": "urdf/kitchen_counter/drawer3.glb"
+    },
+    {
+      "type": "file",
+      "oid": "3abb5b4f3b0d2e6385bf8639308a1cdae5b8ead2",
+      "size": 208916,
+      "lfs": {
+        "oid": "59211a8ba117d1bde6c3a6d6992c51e77ec6fb32d011c10cf0ef835744641661",
+        "size": 208916,
+        "pointerSize": 131
+      },
+      "xetHash": "b92bedb82ba023c0d9c5ba714b8bd3c7af79e0e84ad2348c8059a49b166e24ba",
+      "path": "urdf/kitchen_counter/drawer4.glb"
+    },
+    {
+      "type": "file",
+      "oid": "6a119ec72ba6654344fd79345dea85b3eea0cf4f",
+      "size": 4203,
+      "path": "urdf/kitchen_counter/kitchen_counter.ao_config.json"
+    },
+    {
+      "type": "file",
+      "oid": "0e1b8fd7de7d61701e95e40cf78b4100e1dfc4b8",
+      "size": 244496,
+      "lfs": {
+        "oid": "a14a9c3cc74f403745f1e10913f0a737fdadb96afc1f35624473dfbbc460fcc2",
+        "size": 244496,
+        "pointerSize": 131
+      },
+      "xetHash": "582a3c8ef2a144684d7c603b8a096bf032d51be0add2a4b4ec6779ab2a4717ed",
+      "path": "urdf/kitchen_counter/kitchen_counter.glb"
+    },
+    {
+      "type": "file",
+      "oid": "4dc55dfc204faa19b1600034a6b4e5b5cd52d87c",
+      "size": 14215,
+      "path": "urdf/kitchen_counter/kitchen_counter.urdf"
+    },
+    {
+      "type": "file",
+      "oid": "7381fb691f5dcbab89e8e6d903686c6c98c34a8f",
+      "size": 182056,
+      "lfs": {
+        "oid": "545e5550194d145e63275228fe7d713df4352cd6d63ff6d912bb03086ca3accc",
+        "size": 182056,
+        "pointerSize": 131
+      },
+      "xetHash": "c41872963e859ac0aef4a765692fbea72bd1ba4d0e273315e42bf6fede298272",
+      "path": "urdf/kitchen_cupboards/Bake_Cupboard.png"
+    },
+    {
+      "type": "file",
+      "oid": "27daf7ed583747d4effd1bc0e425f6470dcba6c8",
+      "size": 5321,
+      "path": "urdf/kitchen_cupboards/kitchenCupboard_01.ao_config.json"
+    },
+    {
+      "type": "file",
+      "oid": "6eabf3bd83c97435a1e04a1450d4468df25f537a",
+      "size": 11985,
+      "path": "urdf/kitchen_cupboards/kitchenCupboard_01.urdf"
+    },
+    {
+      "type": "file",
+      "oid": "546874bd7d665fdb7089da656d0bd0a2e6902dac",
+      "size": 60508,
+      "lfs": {
+        "oid": "2278db72258deebaa0cf227329bb18c2454261baebdc974aad3d1521c87608d1",
+        "size": 60508,
+        "pointerSize": 130
+      },
+      "xetHash": "fc97dbdcd123bdad9aa82f2a5c2988560e9e0c552f64b062a11aa5e56103e65a",
+      "path": "urdf/kitchen_cupboards/kitchencupboard_base.glb"
+    },
+    {
+      "type": "file",
+      "oid": "d52e84fd09fe2b4e1ccb745889e671309f308de2",
+      "size": 34440,
+      "lfs": {
+        "oid": "109b352c3738ab57f91304f194cb9ad007dd50290a79c83dcbee882b1f9cbaf5",
+        "size": 34440,
+        "pointerSize": 130
+      },
+      "xetHash": "e8ffe166b5d2166035440a621ca6d5b35990a280e5c70fcf49e66d4d4edef5c2",
+      "path": "urdf/kitchen_cupboards/kitchencupboard_doorWhole_L.glb"
+    },
+    {
+      "type": "file",
+      "oid": "62992ad6051b28bdbbcf943589d4f33a7dde5317",
+      "size": 34440,
+      "lfs": {
+        "oid": "16e6309a0612e26a4454e973d0901946cad46b5c99298ab089108458cba1f09f",
+        "size": 34440,
+        "pointerSize": 130
+      },
+      "xetHash": "bb4f393588beaedbaf730c435e688109609e4e3010af854a69031b717ae526e4",
+      "path": "urdf/kitchen_cupboards/kitchencupboard_doorWhole_R.glb"
+    },
+    {
+      "type": "file",
+      "oid": "5743ff64be206887bc568ed7fad9d35575915296",
+      "size": 33920,
+      "lfs": {
+        "oid": "2794514bac6099d4e25756c6364d811b75ab25d08fd55d9f703058e503f9a6f4",
+        "size": 33920,
+        "pointerSize": 130
+      },
+      "xetHash": "f0e83f73bfe69cca255c8c6347a864ed824df30130ec0a85bae334e92ccf90d4",
+      "path": "urdf/kitchen_cupboards/kitchencupboard_doorWindow_L.glb"
+    },
+    {
+      "type": "file",
+      "oid": "7f31641880cab24637f2394e538f9b1fb7536b25",
+      "size": 34052,
+      "lfs": {
+        "oid": "f1aa979731393f8231ad518e79c3e1ff7cf2d593e5f2e505a001c73fbd068be0",
+        "size": 34052,
+        "pointerSize": 130
+      },
+      "xetHash": "8e2f672a789624bbfc8bc88deb3f49c4ce10d9b0cad7559f9b1368c257349869",
+      "path": "urdf/kitchen_cupboards/kitchencupboard_doorWindow_R.glb"
+    }
+  ]
+}

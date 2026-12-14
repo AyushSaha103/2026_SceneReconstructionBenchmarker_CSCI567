@@ -1,0 +1,10 @@
+name: replicacad-parallax
+channels:
+  - conda-forge
+  - aihabitat
+dependencies:
+  - python=3.9
+  - habitat-sim=0.3.3
+  - withbullet
+  - numpy=1.26
+  - pillow

@@ -1,0 +1,55 @@
+{
+  "viewId": "V13",
+  "scene": "Baked_sc1_staging_10",
+  "anchor": {
+    "position": [
+      -0.8404686450958252,
+      1.5626626461744308,
+      3.1967122554779053
+    ],
+    "yawDegrees": 25.9584426951122,
+    "pitchDegrees": -10.0,
+    "selectionAttempt": 102
+  },
+  "conditions": [
+    {
+      "path": "baseline_0000mm",
+      "baselineMeters": 0.0,
+      "pointCount": 127339,
+      "minimumReferenceVisibleFraction": 0.8086075551716013,
+      "endpointMedianTriangulationAngleDegrees": 0.0
+    },
+    {
+      "path": "baseline_0250mm",
+      "baselineMeters": 0.25,
+      "pointCount": 127348,
+      "minimumReferenceVisibleFraction": 0.8418283201130919,
+      "endpointMedianTriangulationAngleDegrees": 5.368080117640497
+    },
+    {
+      "path": "baseline_0500mm",
+      "baselineMeters": 0.5,
+      "pointCount": 127346,
+      "minimumReferenceVisibleFraction": 0.8350742166025289,
+      "endpointMedianTriangulationAngleDegrees": 10.13581260609646
+    },
+    {
+      "path": "baseline_0750mm",
+      "baselineMeters": 0.75,
+      "pointCount": 127362,
+      "minimumReferenceVisibleFraction": 0.7807272441686955,
+      "endpointMedianTriangulationAngleDegrees": 13.975198592130916
+    },
+    {
+      "path": "baseline_1000mm",
+      "baselineMeters": 1.0,
+      "pointCount": 127366,
+      "minimumReferenceVisibleFraction": 0.697086311159978,
+      "endpointMedianTriangulationAngleDegrees": 17.836191452750214
+    }
+  ],
+  "sourceStartingImageMatchesExactly": true,
+  "sharedReferenceFraction": 0.571821251865232,
+  "sharedReferencePointCount": 7281,
+  "sourcePoolId": "P097"
+}

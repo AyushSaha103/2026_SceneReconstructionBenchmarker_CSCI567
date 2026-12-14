@@ -1,0 +1,228 @@
+{
+  "sourceGallery": "ReplicaCADParallax/Outputs/StartingViewCandidatesV2",
+  "datasetCommit": "d06dc45bf0e183a8fabe7927e959f6f5d8565979",
+  "description": "Five exact saved starting views selected from the visually reviewed 36-view revision; all pass one-meter checks.",
+  "views": [
+    {
+      "id": "V02",
+      "scene": "Baked_sc0_staging_00",
+      "family": 0,
+      "variation": 0,
+      "anchorIndex": 1,
+      "width": 518,
+      "height": 392,
+      "seed": 1567,
+      "anchor": {
+        "position": [
+          3.447679042816162,
+          1.652255192399025,
+          1.6073343753814697
+        ],
+        "yawDegrees": 164.45817493127322,
+        "pitchDegrees": -10.0,
+        "selectionAttempt": 26
+      },
+      "poolId": "P010",
+      "oneMeterPreflight": {
+        "id": "V02",
+        "scene": "Baked_sc0_staging_00",
+        "family": 0,
+        "navigablePath": true,
+        "depthClear": true,
+        "minimumVisibility": 0.824864525249352,
+        "complexity": 0.9169123296036562
+      },
+      "startingImage": "StartingViews/V02.png",
+      "startingCamera": "StartingViews/V02.npz",
+      "sourceGalleryMetrics": {
+        "complexityScore": 0.9169123296036562,
+        "texturedTileFraction": 0.8125,
+        "edgePixelFraction": 0.10602986368292491,
+        "surfaceOrientationVariety": 0.6533374664186815,
+        "depthP10Meters": 1.7473221540451052,
+        "depthMedianMeters": 3.9638805389404297,
+        "depthP90Meters": 6.28268165588379,
+        "validDepthFraction": 0.9994435032700338,
+        "minimumReferenceVisibleFraction": 0.8122987512762114,
+        "endpointMedianTriangulationAngleDegrees": 5.55876602346172
+      }
+    },
+    {
+      "id": "V05",
+      "scene": "Baked_sc0_staging_10",
+      "family": 0,
+      "variation": 10,
+      "anchorIndex": 1,
+      "width": 518,
+      "height": 392,
+      "seed": 1668,
+      "anchor": {
+        "position": [
+          2.397805690765381,
+          1.652255192399025,
+          3.2818760871887207
+        ],
+        "yawDegrees": 7.594811873714966,
+        "pitchDegrees": -10.0,
+        "selectionAttempt": 140
+      },
+      "poolId": "P039",
+      "oneMeterPreflight": {
+        "id": "V05",
+        "scene": "Baked_sc0_staging_10",
+        "family": 0,
+        "navigablePath": true,
+        "depthClear": true,
+        "minimumVisibility": 0.8414442700156985,
+        "complexity": 0.8834425807002337
+      },
+      "startingImage": "StartingViews/V05.png",
+      "startingCamera": "StartingViews/V05.npz",
+      "sourceGalleryMetrics": {
+        "complexityScore": 0.8834425807002337,
+        "texturedTileFraction": 0.7708333333333334,
+        "edgePixelFraction": 0.09092073122685368,
+        "surfaceOrientationVariety": 0.6515267908584598,
+        "depthP10Meters": 1.6560327410697937,
+        "depthMedianMeters": 4.1063761711120605,
+        "depthP90Meters": 6.260885000228882,
+        "validDepthFraction": 1.0,
+        "minimumReferenceVisibleFraction": 0.8576923076923076,
+        "endpointMedianTriangulationAngleDegrees": 5.898974546194517
+      }
+    },
+    {
+      "id": "V13",
+      "scene": "Baked_sc1_staging_10",
+      "family": 1,
+      "variation": 10,
+      "anchorIndex": 0,
+      "width": 518,
+      "height": 392,
+      "seed": 1971,
+      "anchor": {
+        "position": [
+          -0.8404686450958252,
+          1.5626626461744308,
+          3.1967122554779053
+        ],
+        "yawDegrees": 25.9584426951122,
+        "pitchDegrees": -10.0,
+        "selectionAttempt": 102
+      },
+      "poolId": "P097",
+      "oneMeterPreflight": {
+        "id": "V13",
+        "scene": "Baked_sc1_staging_10",
+        "family": 1,
+        "navigablePath": true,
+        "depthClear": true,
+        "minimumVisibility": 0.697086311159978,
+        "complexity": 0.9489583333333333
+      },
+      "startingImage": "StartingViews/V13.png",
+      "startingCamera": "StartingViews/V13.npz",
+      "sourceGalleryMetrics": {
+        "complexityScore": 0.9489583333333333,
+        "texturedTileFraction": 0.8541666666666666,
+        "edgePixelFraction": 0.13785359703727051,
+        "surfaceOrientationVariety": 0.6092966013443151,
+        "depthP10Meters": 1.5169301748275756,
+        "depthMedianMeters": 2.6016008853912354,
+        "depthP90Meters": 5.718862056732178,
+        "validDepthFraction": 0.9994779765187929,
+        "minimumReferenceVisibleFraction": 0.8350742166025289,
+        "endpointMedianTriangulationAngleDegrees": 10.135812722974919
+      }
+    },
+    {
+      "id": "V24",
+      "scene": "Baked_sc2_staging_10",
+      "family": 2,
+      "variation": 10,
+      "anchorIndex": 2,
+      "width": 518,
+      "height": 392,
+      "seed": 2274,
+      "anchor": {
+        "position": [
+          -0.017344757914543152,
+          1.5507735311985016,
+          0.8619531989097595
+        ],
+        "yawDegrees": -147.90141048419505,
+        "pitchDegrees": -10.0,
+        "selectionAttempt": 209
+      },
+      "poolId": "P172",
+      "oneMeterPreflight": {
+        "id": "V24",
+        "scene": "Baked_sc2_staging_10",
+        "family": 2,
+        "navigablePath": true,
+        "depthClear": true,
+        "minimumVisibility": 0.8337923978909263,
+        "complexity": 0.9389751267302288
+      },
+      "startingImage": "StartingViews/V24.png",
+      "startingCamera": "StartingViews/V24.npz",
+      "sourceGalleryMetrics": {
+        "complexityScore": 0.9389751267302288,
+        "texturedTileFraction": 0.8541666666666666,
+        "edgePixelFraction": 0.11201343471751635,
+        "surfaceOrientationVariety": 0.6753001885481791,
+        "depthP10Meters": 2.456671142578125,
+        "depthMedianMeters": 4.094721794128418,
+        "depthP90Meters": 7.006203651428223,
+        "validDepthFraction": 0.9975917973366953,
+        "minimumReferenceVisibleFraction": 0.8639332651294562,
+        "endpointMedianTriangulationAngleDegrees": 5.282856961908731
+      }
+    },
+    {
+      "id": "V34",
+      "scene": "Baked_sc3_staging_20",
+      "family": 3,
+      "variation": 20,
+      "anchorIndex": 0,
+      "width": 518,
+      "height": 392,
+      "seed": 2678,
+      "anchor": {
+        "position": [
+          1.686815857887268,
+          1.5626625567674637,
+          6.444759368896484
+        ],
+        "yawDegrees": -6.277236805086455,
+        "pitchDegrees": -15.0,
+        "selectionAttempt": 307
+      },
+      "poolId": "P266",
+      "oneMeterPreflight": {
+        "id": "V34",
+        "scene": "Baked_sc3_staging_20",
+        "family": 3,
+        "navigablePath": true,
+        "depthClear": true,
+        "minimumVisibility": 0.8182888540031397,
+        "complexity": 0.9489583333333333
+      },
+      "startingImage": "StartingViews/V34.png",
+      "startingCamera": "StartingViews/V34.npz",
+      "sourceGalleryMetrics": {
+        "complexityScore": 0.9489583333333333,
+        "texturedTileFraction": 0.8541666666666666,
+        "edgePixelFraction": 0.12453214876684264,
+        "surfaceOrientationVariety": 0.6524690682141684,
+        "depthP10Meters": 1.5125296115875244,
+        "depthMedianMeters": 3.9495060443878174,
+        "depthP90Meters": 8.172721004486085,
+        "validDepthFraction": 0.9999901505003546,
+        "minimumReferenceVisibleFraction": 0.8476452119309262,
+        "endpointMedianTriangulationAngleDegrees": 5.206121644867384
+      }
+    }
+  ],
+  "sourceGalleryMaximumBaselineMeters": 0.5
+}

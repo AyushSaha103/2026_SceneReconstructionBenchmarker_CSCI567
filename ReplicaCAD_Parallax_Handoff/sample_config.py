@@ -1,0 +1,18 @@
+"""All example-generation settings. Edit these constants; no CLI arguments."""
+
+from pathlib import Path
+
+
+BASE_DIR = Path(__file__).resolve().parent
+DATASET_DIR = BASE_DIR / "Inputs" / "ReplicaCAD"
+OUTPUT_DIR = BASE_DIR / "Examples"
+SELECTED_VIEWS_PATH = BASE_DIR / "selected_starting_views.json"
+BASELINE_LEVELS_METERS = (0.0, 0.25, 0.50, 0.75, 1.0)
+IMAGE_WIDTH, IMAGE_HEIGHT = 518, 392
+HORIZONTAL_FOV_DEGREES = 70.0
+YAW_SWEEP_DEGREES = 10.0
+POINT_CLOUD_PIXEL_STRIDE = 4
+VISIBILITY_PIXEL_STRIDE = 4
+MINIMUM_REFERENCE_VISIBLE_FRACTION = 0.65
+MINIMUM_SHARED_REFERENCE_FRACTION = 0.35
+RANDOM_SEED = 567
