@@ -148,6 +148,7 @@ class VggtBatchSceneReconstructor:
         [R|t] with shape (B, S, 3, 4). Each matrix here is the inverse, so it matches
         the camera-to-world convention used by PointCloudAndCameraTrajectoryViewer.
         """
+        from vggt.utils.geometry import closed_form_inverse_se3
         from vggt.utils.pose_enc import pose_encoding_to_extri_intri
 
         poseEncoding = vggtOutputs["pose_enc"]
@@ -167,15 +168,7 @@ class VggtBatchSceneReconstructor:
         if cameraFromWorldExtrinsics.shape[0] != 1:
             raise ValueError(f"Expected one scene in pose_enc, got batch size {cameraFromWorldExtrinsics.shape[0]}")
         cameraFromWorldExtrinsics = cameraFromWorldExtrinsics[0].detach().to(dtype=torch.float64, device="cpu").numpy()
-        cameraToWorldMatrices: list[np.ndarray] = []
-        for cameraFromWorldMatrix in cameraFromWorldExtrinsics:
-            cameraFromWorldRotation = cameraFromWorldMatrix[:, :3]
-            cameraFromWorldTranslation = cameraFromWorldMatrix[:, 3]
-            cameraToWorldMatrix = np.eye(4, dtype=np.float64)
-            cameraToWorldMatrix[:3, :3] = cameraFromWorldRotation.T
-            cameraToWorldMatrix[:3, 3] = -cameraFromWorldRotation.T @ cameraFromWorldTranslation
-            cameraToWorldMatrices.append(cameraToWorldMatrix)
-        return cameraToWorldMatrices
+        return list(closed_form_inverse_se3(cameraFromWorldExtrinsics))
 
     @staticmethod
     def readPreprocessedImageSizeFromVggtOutputs(vggtOutputs: dict[str, Any]) -> tuple[int, int]:

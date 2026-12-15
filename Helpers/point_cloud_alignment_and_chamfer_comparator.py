@@ -13,28 +13,36 @@ class PointCloudAlignmentAndChamferComparator:
     """Align a source point cloud onto a fixed reference cloud without point correspondences, then score how well they agree."""
 
     @staticmethod
-    def solveUmeyamaSimilarityTransformFromPairedPoints(sourcePoints: np.ndarray, referencePoints: np.ndarray) -> tuple[float, np.ndarray, np.ndarray]:
-        """Least-squares (scale, rotationMatrix, translationVector) with referencePoints[i] ~= scale * rotationMatrix @ sourcePoints[i] + translationVector.
-
-        Umeyama (1991): centre both point sets, take the SVD of their 3x3 cross-covariance, flip the weakest axis if the SVD
-        gives a reflection, and read the scale off the singular values. Rows of the two (N, 3) arrays must be paired.
-        """
-        if len(sourcePoints) < 3 or sourcePoints.shape != referencePoints.shape:
+    def estimateSimilarityTransformFromPairedPoints(
+        sourcePoints: np.ndarray, referencePoints: np.ndarray, withScaling: bool = True
+    ) -> np.ndarray:
+        """Open3D's Umeyama fit from paired source points to reference points, without reflection."""
+        sourcePoints = np.asarray(sourcePoints, dtype=np.float64)
+        referencePoints = np.asarray(referencePoints, dtype=np.float64)
+        if (
+            sourcePoints.ndim != 2 or sourcePoints.shape[1] != 3
+            or len(sourcePoints) < 3 or sourcePoints.shape != referencePoints.shape
+        ):
             raise ValueError(f"Need >= 3 paired points with equal shapes, got {sourcePoints.shape} and {referencePoints.shape}")
-        sourceCentroid, referenceCentroid = sourcePoints.mean(axis=0), referencePoints.mean(axis=0)
-        centeredSourcePoints, centeredReferencePoints = sourcePoints - sourceCentroid, referencePoints - referenceCentroid
-        sourceVariance = float(np.mean(np.sum(centeredSourcePoints**2, axis=1)))
-        if sourceVariance < 1e-12:
+        if not np.isfinite(sourcePoints).all() or not np.isfinite(referencePoints).all():
+            raise ValueError("Paired points must be finite")
+        if withScaling and np.sum(np.var(sourcePoints, axis=0)) < 1e-12:
             raise ValueError("Source points have no spread, so the scale is undefined.")
+        pointIndices = np.arange(len(sourcePoints), dtype=np.int32)
+        return np.asarray(
+            o3d.pipelines.registration.TransformationEstimationPointToPoint(with_scaling=withScaling).compute_transformation(
+                o3d.geometry.PointCloud(o3d.utility.Vector3dVector(sourcePoints)),
+                o3d.geometry.PointCloud(o3d.utility.Vector3dVector(referencePoints)),
+                o3d.utility.Vector2iVector(np.column_stack((pointIndices, pointIndices))),
+            )
+        )
 
-        crossCovarianceMatrix = centeredReferencePoints.T @ centeredSourcePoints / len(sourcePoints)
-        leftSingularVectors, singularValues, rightSingularVectorsTransposed = np.linalg.svd(crossCovarianceMatrix)
-        reflectionSign = 1.0 if np.linalg.det(leftSingularVectors @ rightSingularVectorsTransposed) > 0 else -1.0
-        reflectionCorrection = np.diag([1.0, 1.0, reflectionSign])
-        rotationMatrix = leftSingularVectors @ reflectionCorrection @ rightSingularVectorsTransposed
-        scale = float(np.sum(singularValues * np.diag(reflectionCorrection)) / sourceVariance)
-        translationVector = referenceCentroid - scale * rotationMatrix @ sourceCentroid
-        return scale, rotationMatrix, translationVector
+    @staticmethod
+    def solveUmeyamaSimilarityTransformFromPairedPoints(sourcePoints: np.ndarray, referencePoints: np.ndarray) -> tuple[float, np.ndarray, np.ndarray]:
+        """Return Open3D's paired fit as (scale, rotation, translation) for the scaled-ICP callers."""
+        transform = PointCloudAlignmentAndChamferComparator.estimateSimilarityTransformFromPairedPoints(sourcePoints, referencePoints)
+        scale = float(np.linalg.norm(transform[:3, 0]))
+        return scale, transform[:3, :3] / scale, transform[:3, 3]
 
     @staticmethod
     def refineSimilarityTransformWithScaledIcp(

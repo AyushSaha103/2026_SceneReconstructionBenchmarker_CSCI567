@@ -38,10 +38,11 @@ How the scoring works:
 - `ReplicaCadParallaxSetReader` writes the evaluator's inputs into the output folder. Ground truth is moved into the batch's first camera frame, which is VGGT's world frame: the reference cloud plus `ground_truth_frames_in_first_camera_frame.npz` (per-frame depth, cameras, K, and the view's shared-region pixel mask).
 - Connor's 518x392 images are VGGT's input size, so every predicted pixel pairs with the ground-truth pixel at the same position. The evaluator aligns each output (depth with cameras, and the point map) on those pairs instead of ICP. Open3D RANSAC gives a robust start (inlier distance 2% of the scene diagonal, fixed seed), then 5 Umeyama refits use the best-matching 80% of pairs, so badly predicted regions such as windows cannot pull the alignment. Every pixel is still scored. It reports depth AbsRel and δ<1.25, median point error, camera center and rotation error, and the same depth and point scores on the shared region that every baseline sees. Distances are in meters. As a cross-check that needs no 3D alignment, it also reports depth AbsRel with one median depth scale per set (`depthMedianScaledAbsoluteRelativeError`).
 - Without ground-truth frames (for example the Pixel videos), the evaluator keeps its ICP alignment.
+- Geometry uses VGGT's published pose inversion and depth unprojection, Open3D's paired similarity estimator (also for rigid fits with scale disabled), and SciPy's exact KD-tree nearest neighbors. The RANSAC/refit settings, sampling, and metric definitions are unchanged.
 
 Setup:
 - Connor's data at `ReplicaCAD_Parallax_Handoff/Examples/` (from the `connor_parallax` branch).
-- Install VGGT: `pip install --no-deps "vggt @ git+https://github.com/facebookresearch/vggt@a288dd0f14786c93483e45524328726ab7b1b4ce"` plus `einops safetensors huggingface_hub open3d plotly matplotlib` (torch and torchvision installed separately).
+- Install VGGT: `pip install --no-deps "vggt @ git+https://github.com/facebookresearch/vggt@a288dd0f14786c93483e45524328726ab7b1b4ce"` plus `einops safetensors huggingface_hub open3d scipy plotly matplotlib` (torch and torchvision installed separately).
 - Weights: put VGGT-1B at `Models/vggt_1b.pt` (https://huggingface.co/facebook/VGGT-1B/resolve/main/model.pt), or leave it absent to download `facebook/VGGT-1B` (about 5 GB).
 
 ```bash

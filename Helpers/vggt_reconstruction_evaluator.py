@@ -46,9 +46,11 @@ import open3d as o3d
 import plotly.graph_objects as go
 import torch
 from plotly.subplots import make_subplots
+from scipy.spatial import cKDTree
 from vggt.utils.geometry import unproject_depth_map_to_point_map
 from vggt.utils.pose_enc import pose_encoding_to_extri_intri
 
+from Helpers.point_cloud_alignment_and_chamfer_comparator import PointCloudAlignmentAndChamferComparator
 from Helpers.vggt_batch_scene_reconstructor import VggtBatchSceneReconstructor
 
 
@@ -1199,7 +1201,7 @@ class VggtReconstructionEvaluator:
                 VggtReconstructionEvaluator.PIXEL_MATCHED_ALIGNMENT_KEEP_FRACTION,
             )
             similarityTransform = (
-                VggtReconstructionEvaluator._fitUmeyamaSimilarityTransformWithOpen3d(
+                PointCloudAlignmentAndChamferComparator.estimateSimilarityTransformFromPairedPoints(
                     sourcePoints[keptPairMask], referencePoints[keptPairMask]
                 )
             )
@@ -1246,31 +1248,10 @@ class VggtReconstructionEvaluator:
             o3d.pipelines.registration.RANSACConvergenceCriteria(100000, 0.999),
         )
         if ransacResult.fitness <= 0.0:
-            return VggtReconstructionEvaluator._fitUmeyamaSimilarityTransformWithOpen3d(
+            return PointCloudAlignmentAndChamferComparator.estimateSimilarityTransformFromPairedPoints(
                 sourcePoints, referencePoints
             )
         return np.asarray(ransacResult.transformation, dtype=np.float64)
-
-    @staticmethod
-    def _fitUmeyamaSimilarityTransformWithOpen3d(
-        sourcePoints: np.ndarray, referencePoints: np.ndarray
-    ) -> np.ndarray:
-        """Open3D's Umeyama fit (scale, rotation, translation) between paired points."""
-        pairIndices = np.arange(sourcePoints.shape[0], dtype=np.int32)
-        return np.asarray(
-            o3d.pipelines.registration.TransformationEstimationPointToPoint(
-                with_scaling=True
-            ).compute_transformation(
-                o3d.geometry.PointCloud(
-                    o3d.utility.Vector3dVector(sourcePoints.astype(np.float64))
-                ),
-                o3d.geometry.PointCloud(
-                    o3d.utility.Vector3dVector(referencePoints.astype(np.float64))
-                ),
-                o3d.utility.Vector2iVector(np.column_stack([pairIndices, pairIndices])),
-            ),
-            dtype=np.float64,
-        )
 
     @staticmethod
     def _expectedFieldOfViewDegrees(
@@ -1324,30 +1305,14 @@ class VggtReconstructionEvaluator:
         depthMaps = parsedBatch["depthMaps"]
         if depthMaps is None:
             return None, None
-        imageHeight = parsedBatch["imageHeight"]
-        imageWidth = parsedBatch["imageWidth"]
-        verticalFieldOfView = parsedBatch["poseEncoding"][:, 7]
-        horizontalFieldOfView = parsedBatch["poseEncoding"][:, 8]
-        focalY = (imageHeight / 2.0) / np.tan(verticalFieldOfView / 2.0)
-        focalX = (imageWidth / 2.0) / np.tan(horizontalFieldOfView / 2.0)
-        principalX = imageWidth / 2.0
-        principalY = imageHeight / 2.0
-        pixelX, pixelY = np.meshgrid(
-            np.arange(imageWidth, dtype=np.float64),
-            np.arange(imageHeight, dtype=np.float64),
+        worldToCamera, intrinsics = pose_encoding_to_extri_intri(
+            torch.from_numpy(parsedBatch["poseEncoding"][None]),
+            image_size_hw=(parsedBatch["imageHeight"], parsedBatch["imageWidth"]),
+            build_intrinsics=True,
         )
-        cameraX = (pixelX[None, :, :] - principalX) * depthMaps / focalX[:, None, None]
-        cameraY = (pixelY[None, :, :] - principalY) * depthMaps / focalY[:, None, None]
-        cameraPoints = np.stack([cameraX, cameraY, depthMaps], axis=-1)
-        worldFromDepth = np.empty_like(cameraPoints)
-        for frameIndex, cameraToWorld in enumerate(
-            parsedBatch["cameraToWorldMatrices"]
-        ):
-            worldFromDepth[frameIndex] = (
-                VggtReconstructionEvaluator._applySimilarityTransform(
-                    cameraPoints[frameIndex].reshape(-1, 3), cameraToWorld
-                ).reshape(imageHeight, imageWidth, 3)
-            )
+        worldFromDepth = unproject_depth_map_to_point_map(
+            depthMaps[..., None], worldToCamera[0].numpy(), intrinsics[0].numpy()
+        )
         perPixelDistance = np.linalg.norm(
             worldFromDepth - parsedBatch["worldPoints"], axis=-1
         )
@@ -1415,8 +1380,8 @@ class VggtReconstructionEvaluator:
             sourceCameraCenters, pointSimilarityTransform
         )
         poseSimilarityTransform = (
-            VggtReconstructionEvaluator._estimateUmeyamaSimilarityTransform(
-                sourceCameraCenters, referenceCameraCenters, lockScaleToOne=False
+            PointCloudAlignmentAndChamferComparator.estimateSimilarityTransformFromPairedPoints(
+                sourceCameraCenters, referenceCameraCenters, withScaling=True
             )
         )
         poseAlignedCenters = VggtReconstructionEvaluator._applySimilarityTransform(
@@ -1476,10 +1441,10 @@ class VggtReconstructionEvaluator:
             if int(inlierMask.sum()) < 3:
                 break
             incrementalTransform = (
-                VggtReconstructionEvaluator._estimateUmeyamaSimilarityTransform(
+                PointCloudAlignmentAndChamferComparator.estimateSimilarityTransformFromPairedPoints(
                     alignedPoints[inlierMask],
                     referencePoints[neighborIndices[inlierMask]],
-                    lockScaleToOne=True,
+                    withScaling=False,
                 )
             )
             alignedPoints = VggtReconstructionEvaluator._applySimilarityTransform(
@@ -1496,57 +1461,14 @@ class VggtReconstructionEvaluator:
         )
         if int(inlierMask.sum()) >= 3:
             incrementalTransform = (
-                VggtReconstructionEvaluator._estimateUmeyamaSimilarityTransform(
+                PointCloudAlignmentAndChamferComparator.estimateSimilarityTransformFromPairedPoints(
                     alignedPoints[inlierMask],
                     referencePoints[neighborIndices[inlierMask]],
-                    lockScaleToOne=False,
+                    withScaling=True,
                 )
             )
             composedTransform = incrementalTransform @ composedTransform
         return composedTransform
-
-    @staticmethod
-    def _estimateUmeyamaSimilarityTransform(
-        sourcePoints: np.ndarray, referencePoints: np.ndarray, lockScaleToOne: bool
-    ) -> np.ndarray:
-        pointCount = int(sourcePoints.shape[0])
-        if pointCount < 3:
-            raise ValueError(
-                f"Umeyama alignment needs at least 3 point pairs, got {pointCount}"
-            )
-        sourceMean = sourcePoints.mean(axis=0)
-        referenceMean = referencePoints.mean(axis=0)
-        sourceCentered = sourcePoints - sourceMean
-        referenceCentered = referencePoints - referenceMean
-        covariance = (referenceCentered.T @ sourceCentered) / pointCount
-        leftSingularVectors, singularValues, rightSingularVectorsTransposed = (
-            np.linalg.svd(covariance)
-        )
-        reflectionCorrection = np.eye(3, dtype=np.float64)
-        if (
-            np.linalg.det(leftSingularVectors)
-            * np.linalg.det(rightSingularVectorsTransposed)
-            < 0.0
-        ):
-            reflectionCorrection[2, 2] = -1.0
-        rotation = (
-            leftSingularVectors @ reflectionCorrection @ rightSingularVectorsTransposed
-        )
-        if lockScaleToOne:
-            scale = 1.0
-        else:
-            sourceVariance = float(
-                np.mean(np.sum(sourceCentered * sourceCentered, axis=1))
-            )
-            scale = float(
-                np.sum(singularValues * np.diag(reflectionCorrection))
-                / max(sourceVariance, 1e-12)
-            )
-        translation = referenceMean - scale * (rotation @ sourceMean)
-        transform = np.eye(4, dtype=np.float64)
-        transform[:3, :3] = scale * rotation
-        transform[:3, 3] = translation
-        return transform
 
     @staticmethod
     def _applySimilarityTransform(
@@ -1558,25 +1480,10 @@ class VggtReconstructionEvaluator:
     def _nearestNeighborDistancesAndIndices(
         sourcePoints: np.ndarray, referencePoints: np.ndarray
     ) -> tuple[np.ndarray, np.ndarray]:
-        sourceCount = int(sourcePoints.shape[0])
-        distances = np.empty(sourceCount, dtype=np.float64)
-        neighborIndices = np.empty(sourceCount, dtype=np.int64)
-        referenceSquaredNorm = np.sum(referencePoints * referencePoints, axis=1)
-        chunkSize = 1024
-        for startIndex in range(0, sourceCount, chunkSize):
-            block = sourcePoints[startIndex : startIndex + chunkSize]
-            squaredDistances = (
-                np.sum(block * block, axis=1)[:, None]
-                + referenceSquaredNorm[None, :]
-                - 2.0 * (block @ referencePoints.T)
-            )
-            nearestColumn = np.argmin(squaredDistances, axis=1)
-            blockRowIndices = np.arange(block.shape[0])
-            neighborIndices[startIndex : startIndex + block.shape[0]] = nearestColumn
-            distances[startIndex : startIndex + block.shape[0]] = np.sqrt(
-                np.maximum(squaredDistances[blockRowIndices, nearestColumn], 0.0)
-            )
-        return distances, neighborIndices
+        """Exact Euclidean nearest neighbors from SciPy, including indices for residual plots."""
+        if len(referencePoints) == 0:
+            raise ValueError("Reference point cloud must contain points")
+        return cKDTree(referencePoints).query(sourcePoints, k=1, eps=0.0, p=2)
 
     @staticmethod
     def _voxelOccupancyIntersectionOverUnion(
