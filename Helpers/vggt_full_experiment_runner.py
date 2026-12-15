@@ -53,7 +53,10 @@ class VggtFullExperimentRunner:
 
     @staticmethod
     def runPart(datasetRoot, assignmentsPath, outputRoot, localWorkRoot, checkpointPath, partId, owner,
-                device="cuda", precision="float16", maxAnchors=None, evaluateOnly=False, model=None, codeRevision=None) -> dict:
+                device="cuda", precision="float16", maxAnchors=None, evaluateOnly=False, model=None, codeRevision=None,
+                inferenceOnly=False) -> dict:
+        if evaluateOnly and inferenceOnly:
+            raise ValueError("Choose inference-only or evaluate-only, not both")
         if not owner.strip():
             raise ValueError("Set an owner name so the part assignment is explicit")
         if (device, precision) not in (("cuda", "float16"), ("cpu", "float32")):
@@ -65,27 +68,45 @@ class VggtFullExperimentRunner:
         anchorIds = part["anchorIds"][:maxAnchors]
         partRoot = Path(outputRoot) / f"part_{partId}_of_4"
         partRoot.mkdir(parents=True, exist_ok=True)
-        if codeRevision is None:
+        manifestPath = partRoot / "run_manifest.json"
+        if evaluateOnly:
+            # Prediction identity stays tied to its original inference environment.
+            # CPU evaluation needs neither those weights nor a CUDA runtime.
+            previous = json.loads(manifestPath.read_text())
+            configuration = previous["configuration"]
+            evaluationChecks = {
+                "datasetManifestSha256": dataset.manifestHash, "planId": dataset.manifest["planId"],
+                "assignmentsSha256": hashlib.sha256(json.dumps(dataset.assignments, sort_keys=True).encode()).hexdigest(),
+                "protocol": VggtAnchorReconstructionEvaluator.PROTOCOL_VERSION,
+                "alignment": VggtAnchorReconstructionEvaluator.ALIGNMENT_SETTINGS,
+                "numpyVersion": np.__version__, "open3dVersion": o3d.__version__,
+            }
+            if any(configuration.get(key) != value for key, value in evaluationChecks.items()):
+                raise ValueError("CPU evaluation dataset, protocol, or numeric dependencies differ from the saved run")
+        elif codeRevision is None:
             codeRevision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, cwd=Path(__file__).resolve().parents[1]).strip()
-        configuration = VggtFullExperimentRunner.configuration(dataset, checkpointPath, device, precision, codeRevision)
+        if not evaluateOnly:
+            configuration = VggtFullExperimentRunner.configuration(dataset, checkpointPath, device, precision, codeRevision)
         configurationHash = hashlib.sha256(json.dumps(configuration, sort_keys=True).encode()).hexdigest()
         runManifest = {
             "part": partId, "owner": owner, "configuration": configuration, "configurationHash": configurationHash,
             "anchorIds": part["anchorIds"], "caseIds": part["caseIds"], "pythonVersion": platform.python_version(),
-            "deviceName": torch.cuda.get_device_name() if device == "cuda" and torch.cuda.is_available() else "CPU",
+            "deviceName": torch.cuda.get_device_name() if not evaluateOnly and device == "cuda" and torch.cuda.is_available() else "CPU",
         }
-        manifestPath = partRoot / "run_manifest.json"
         if manifestPath.exists():
             previous = json.loads(manifestPath.read_text())
-            if previous["owner"] != owner or previous["configurationHash"] != configurationHash or previous["caseIds"] != part["caseIds"]:
+            if previous["part"] != partId or previous["owner"] != owner or previous["configurationHash"] != configurationHash or previous["caseIds"] != part["caseIds"]:
                 raise ValueError("Part is claimed by a different owner/configuration; use the same settings or a new output run directory")
         else:
             VggtFullExperimentRunner.writeJson(manifestPath, runManifest)
-        if device == "cuda" and not torch.cuda.is_available() and not evaluateOnly:
+        if not evaluateOnly and device == "cuda" and not torch.cuda.is_available():
             raise RuntimeError("CUDA is unavailable; select a Colab GPU runtime")
         dtype = torch.float16 if precision == "float16" else torch.float32
         completed = []
+        predictions = []
         failures = []
+        usesCuda = device == "cuda" and not evaluateOnly
+        progressPath = partRoot / ("inference_progress.json" if inferenceOnly else "progress.json")
         print(f"OWNER {owner} | PART {partId}/4 | {len(part['anchorIds'])} anchors | {len(part['caseIds'])} assigned cases", flush=True)
         for anchorId in anchorIds:
             target = dataset.readAnchorTarget(anchorId)
@@ -146,6 +167,10 @@ class VggtFullExperimentRunner:
                         localPath.unlink()
                         receipt = {"identity": identity, "sha256": digest, "forwardSeconds": forwardSeconds}
                         VggtFullExperimentRunner.writeJson(receiptPath, receipt)
+                    predictions.append(caseId)
+                    if inferenceOnly:
+                        print(f"{caseId}: prediction verified on persistent storage; evaluation deferred to CPU", flush=True)
+                        continue
                     resultPath = caseRoot / "metrics.json"
                     if resultPath.exists():
                         previous = json.loads(resultPath.read_text())
@@ -172,10 +197,11 @@ class VggtFullExperimentRunner:
                     print(f"{caseId}: FAILED: {error}", flush=True)
                 finally:
                     outputs = images = extrinsics = intrinsics = None
-                    if device == "cuda":
+                    if usesCuda:
                         torch.cuda.empty_cache()
-                    progress = {"part": partId, "owner": owner, "assignedCaseCount": len(part["caseIds"]), "completedThisInvocation": len(completed), "failures": failures, "pilotMaxAnchors": maxAnchors}
-                    VggtFullExperimentRunner.writeJson(partRoot / "progress.json", progress)
-        progress["complete"] = len(completed) == len(part["caseIds"]) and not failures
-        VggtFullExperimentRunner.writeJson(partRoot / "progress.json", progress)
+                    progress = {"part": partId, "owner": owner, "assignedCaseCount": len(part["caseIds"]), "completedThisInvocation": len(completed), "verifiedPredictionCount": len(predictions), "inferenceOnly": inferenceOnly, "failures": failures, "pilotMaxAnchors": maxAnchors}
+                    VggtFullExperimentRunner.writeJson(progressPath, progress)
+        progress["inferenceComplete"] = len(predictions) == len(part["caseIds"]) and not failures
+        progress["complete"] = not inferenceOnly and len(completed) == len(part["caseIds"]) and not failures
+        VggtFullExperimentRunner.writeJson(progressPath, progress)
         return progress

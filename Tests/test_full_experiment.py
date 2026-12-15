@@ -137,6 +137,39 @@ class FullExperimentTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "checksum mismatch"):
             prepareExperimentData(rgb, gt, self.root / "bad", 1, self.assignmentsPath)
 
+    def testInferenceOnlyThenCpuEvaluationWithoutCheckpointOrCuda(self):
+        nativeRoot = self.root / "native"
+        assignments = writeFullExperimentFixture(nativeRoot, nativeSize=True)
+        checkpoint = self.root / "checkpoint.pt"
+        checkpoint.write_bytes(b"synthetic weights")
+        arguments = dict(datasetRoot=nativeRoot, assignmentsPath=assignments, outputRoot=self.root / "results",
+                         localWorkRoot=self.root / "work", checkpointPath=checkpoint, partId=1, owner="Alice",
+                         device="cpu", precision="float32", model=FakeVggtModel(sceneScale=.5), codeRevision="original")
+        with patch.object(VggtAnchorReconstructionEvaluator, "scoreAnchorPrediction", side_effect=AssertionError("GPU stage must not score")):
+            result = VggtFullExperimentRunner.runPart(**arguments, inferenceOnly=True)
+        self.assertTrue(result["inferenceComplete"])
+        self.assertFalse(result["complete"])
+        partRoot = self.root / "results/part_1_of_4"
+        self.assertEqual(len(list(partRoot.glob("cases/*/prediction_receipt.json"))), 10)
+        self.assertFalse(list(partRoot.glob("cases/*/metrics.json")))
+        manifestBefore = (partRoot / "run_manifest.json").read_bytes()
+        checkpoint.unlink()
+        # Simulate CPU scoring of original CUDA/FP16 predictions with updated setup code.
+        cpuArguments = {**arguments, "device": "cuda", "precision": "float16", "model": None, "codeRevision": "new-evaluation-entrypoint"}
+        with patch("torch.cuda.is_available", side_effect=AssertionError("CPU scoring must not probe CUDA")), \
+             patch("torch.cuda.empty_cache", side_effect=AssertionError("CPU scoring must not call CUDA")), \
+             patch.object(VggtFullExperimentRunner, "configuration", side_effect=AssertionError("Must reuse inference identity")), \
+             patch("Helpers.vggt_full_experiment_runner.VggtFrameBatchInferenceRunner.loadVggtModel", side_effect=AssertionError("Must not load VGGT")):
+            evaluated = VggtFullExperimentRunner.runPart(**cpuArguments, evaluateOnly=True)
+        self.assertTrue(evaluated["complete"])
+        self.assertEqual((partRoot / "run_manifest.json").read_bytes(), manifestBefore)
+        self.assertEqual(len(list(partRoot.glob("cases/*/metrics.json"))), 10)
+        # Missing/corrupt predictions must fail rather than silently infer during CPU scoring.
+        (partRoot / "cases/A001_set_00/anchor_prediction.npz").write_bytes(b"corrupt")
+        result = VggtFullExperimentRunner.runPart(**cpuArguments, evaluateOnly=True)
+        self.assertFalse(result["complete"])
+        self.assertEqual(len(result["failures"]), 1)
+
     def testVerifiedResumeAndCorruptPredictionRepair(self):
         nativeRoot = self.root / "native"
         assignments = writeFullExperimentFixture(nativeRoot, nativeSize=True)

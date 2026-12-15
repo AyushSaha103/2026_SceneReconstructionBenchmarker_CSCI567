@@ -21,7 +21,9 @@ if __name__ == "__main__":
     parser.add_argument("--precision", choices=("float16", "float32"), default="float16")
     parser.add_argument("--max-anchors", type=int, help="Pilot only: process this many of the assigned anchors; resume without this option")
     parser.add_argument("--preflight", action="store_true", help="Validate assigned inputs/GT and show ownership without loading VGGT")
-    parser.add_argument("--evaluate-only", action="store_true", help="Reuse saved predictions, without loading VGGT")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--evaluate-only", action="store_true", help="Evaluate saved predictions on CPU; no checkpoint or GPU required")
+    mode.add_argument("--inference-only", action="store_true", help="Persist predictions and receipts, deferring evaluation to a CPU runtime")
     args = parser.parse_args()
     dataset = ParallaxExperimentDataset(args.dataset_root, ASSIGNMENTS_PATH)
     part = dataset.assignments["parts"][str(args.part)]
@@ -37,6 +39,7 @@ if __name__ == "__main__":
             args.dataset_root, ASSIGNMENTS_PATH, args.output_root, args.local_work_root,
             args.checkpoint, args.part, args.owner, args.device, args.precision,
             args.max_anchors, args.evaluate_only,
+            inferenceOnly=args.inference_only,
         )
         print(json.dumps(result, indent=2))
         if result["failures"]:
