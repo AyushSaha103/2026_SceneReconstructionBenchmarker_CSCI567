@@ -1,0 +1,10 @@
+# Colab keeps its CUDA-compatible torch and torchvision. Install pinned VGGT separately with --no-deps.
+numpy==1.26.4
+Pillow==11.1.0
+open3d==0.19.0
+scipy==1.15.3
+matplotlib==3.9.4
+plotly==5.24.1
+einops==0.8.1
+safetensors==0.5.3
+huggingface_hub==0.30.2

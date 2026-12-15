@@ -1,5 +1,7 @@
 # Live 3D Depth (`yolo26n-depth` + Point Cloud Trajectory Viewer + Comparison Viewer)
 
+For the **1,490-case full parallax experiment**, use the [four-part Colab workflow and evaluation README](Docs/full_experiment_README.md). Each teammate gets a distinct notebook, with fixed whole-anchor assignments, separate RGB/GT ZIP inputs, resumable inference, and fixed-anchor evaluation. The original 25-set workflow below remains available.
+
 Infers dense depth maps with Ultralytics YOLO Depth Nano (`Models/yolo26n-depth.pt`) from either an `.mp4` scene video or live webcam at its original FPS, renders the 3D point cloud on every YOLO depth inference in `PointCloudAndCameraTrajectoryViewer` with camera extrinsics asserted frozen at the origin (while preserving full extrinsic-plotting support in `Helpers/point_cloud_and_camera_trajectory_viewer.py`), and displays live video + depth heatmaps concurrently in `ConcatenatedVideoFrameViewer`.
 
 ## Files
