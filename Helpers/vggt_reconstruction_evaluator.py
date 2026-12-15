@@ -1,7 +1,8 @@
 """Score VGGT batches against a reference reconstruction and write report figures.
 
-Distances are in the reference cloud's arbitrary scene scale after a similarity
-alignment (rotation, translation, and one uniform scale). They are not meters.
+Distances are in the reference cloud's units after a similarity alignment (rotation,
+translation, and one uniform scale): meters for metric ground truth, an arbitrary scale
+for a VGGT stand-in reference.
 Field-of-view errors are in degrees against camera intrinsics. Depth consistency
 is the gap between back-projected depth and world_points, divided by that batch's
 own point-cloud diagonal, so it can be compared across VGGT's per-batch scale.
@@ -16,6 +17,12 @@ as the path, may contain:
 - overlapFraction, a single fraction in [0, 1] shared by every batch
 - overlapFractions, one fraction per batch
 - referencePointCloudFilePath, a .ply used instead of a prediction batch
+- groundTruthFramesFilePath, an .npz with frameIndices, depthMaps (S, H, W), cameraToWorldMatrices,
+  intrinsicMatrix, and sharedRegionPixelMask on the prediction's pixel grid. When present, each
+  output is aligned by one Open3D Umeyama fit on same-pixel point pairs instead of ICP, and depth,
+  camera, and shared-region scores are added in ground-truth units
+- seriesId, the curve a row is drawn on (default sceneId)
+- baselineMeters, the camera baseline used as the trend x axis when every row has one
 
 A prediction dict may set overlapFraction and overrides the manifest for that batch.
 Rows accumulate in the output directory: a later run with the same scene, frames,
@@ -38,6 +45,8 @@ import open3d as o3d
 import plotly.graph_objects as go
 import torch
 from plotly.subplots import make_subplots
+from vggt.utils.geometry import unproject_depth_map_to_point_map
+from vggt.utils.pose_enc import pose_encoding_to_extri_intri
 
 from Helpers.vggt_batch_scene_reconstructor import VggtBatchSceneReconstructor
 
@@ -92,8 +101,32 @@ class VggtReconstructionEvaluator:
         ),
     )
 
+    # Filled only when the dataset supplies ground-truth frames on the prediction's pixel grid.
+    GROUND_TRUTH_METRIC_CURVES = (
+        ("depthAbsoluteRelativeError", "Depth AbsRel", "fraction"),
+        ("depthDeltaBelow125", "Depth within 1.25x", "fraction of pixels"),
+        ("depthCameraMedianPointErrorMeters", "Depth + camera point error (median)", "ground-truth units"),
+        ("pointMapMedianPointErrorMeters", "Point-map point error (median)", "ground-truth units"),
+        ("cameraCenterMeanErrorMeters", "Camera center error (mean)", "ground-truth units"),
+        ("cameraRotationMeanErrorDegrees", "Camera rotation error (mean)", "degrees"),
+        ("sharedRegionDepthAbsoluteRelativeError", "Shared-region depth AbsRel", "fraction"),
+        ("sharedRegionMedianPointErrorMeters", "Shared-region point error (median)", "ground-truth units"),
+    )
+    GROUND_TRUTH_METRIC_FIELD_NAMES = (
+        "depthAbsoluteRelativeError",
+        "depthDeltaBelow125",
+        "depthCameraMedianPointErrorMeters",
+        "pointMapMedianPointErrorMeters",
+        "cameraCenterMeanErrorMeters",
+        "cameraRotationMeanErrorDegrees",
+        "sharedRegionDepthAbsoluteRelativeError",
+        "sharedRegionMedianPointErrorMeters",
+    )
+
     CSV_FIELD_NAMES = (
         "sceneId",
+        "seriesId",
+        "baselineMeters",
         "batchIndex",
         "frameIndices",
         "overlapFraction",
@@ -122,6 +155,7 @@ class VggtReconstructionEvaluator:
         "voxelOccupancyIntersectionOverUnion",
         "poseAlignmentDisagreementFractionOfDiagonal",
         "meanConsecutiveRotationDegrees",
+        *GROUND_TRUTH_METRIC_FIELD_NAMES,
     )
 
     @staticmethod
@@ -367,6 +401,9 @@ class VggtReconstructionEvaluator:
                 "overlapFractions": None,
                 "referencePointCoordinates": None,
                 "referencePointCloudFilePath": None,
+                "seriesId": None,
+                "baselineMeters": None,
+                "groundTruthFrames": None,
             }
         payload = json.loads(datasetPath.read_text(encoding="utf-8"))
         if "full_resolution" in payload:
@@ -379,6 +416,9 @@ class VggtReconstructionEvaluator:
                 "overlapFractions": None,
                 "referencePointCoordinates": None,
                 "referencePointCloudFilePath": None,
+                "seriesId": None,
+                "baselineMeters": None,
+                "groundTruthFrames": None,
             }
         return VggtReconstructionEvaluator._readEvaluationManifest(
             datasetPath, datasetPath.parent
@@ -425,6 +465,19 @@ class VggtReconstructionEvaluator:
                 raise ValueError(
                     f"Reference point cloud has fewer than 3 finite points: {resolvedReferencePath}"
                 )
+        groundTruthFrames = None
+        groundTruthFramesFilePath = payload.get("groundTruthFramesFilePath")
+        if groundTruthFramesFilePath:
+            resolvedGroundTruthFramesPath = Path(groundTruthFramesFilePath)
+            if not resolvedGroundTruthFramesPath.is_absolute():
+                resolvedGroundTruthFramesPath = (
+                    manifestPath.parent / resolvedGroundTruthFramesPath
+                )
+            with np.load(resolvedGroundTruthFramesPath) as groundTruthArrays:
+                groundTruthFrames = {
+                    arrayName: groundTruthArrays[arrayName]
+                    for arrayName in groundTruthArrays.files
+                }
         return {
             "sceneId": sceneId,
             "cameraIntrinsics": cameraIntrinsics,
@@ -434,6 +487,9 @@ class VggtReconstructionEvaluator:
             "referencePointCloudFilePath": (
                 None if resolvedReferencePath is None else str(resolvedReferencePath)
             ),
+            "seriesId": payload.get("seriesId"),
+            "baselineMeters": payload.get("baselineMeters"),
+            "groundTruthFrames": groundTruthFrames,
         }
 
     @staticmethod
@@ -611,21 +667,36 @@ class VggtReconstructionEvaluator:
         finitePointCoordinates = parsedBatch["worldPoints"].reshape(-1, 3)
         finitePointMask = np.isfinite(finitePointCoordinates).all(axis=1)
         finitePointCoordinates = finitePointCoordinates[finitePointMask]
-        alignmentSourcePoints = VggtReconstructionEvaluator._downsamplePointCoordinates(
-            filteredPointCoordinates,
-            VggtReconstructionEvaluator.ALIGNMENT_POINT_COUNT,
-            randomGenerator,
+        groundTruthScores = dict.fromkeys(
+            VggtReconstructionEvaluator.GROUND_TRUTH_METRIC_FIELD_NAMES
         )
-        alignmentReferencePoints = (
-            VggtReconstructionEvaluator._downsamplePointCoordinates(
-                referenceMetricPoints,
-                VggtReconstructionEvaluator.ALIGNMENT_POINT_COUNT,
-                randomGenerator,
+        if datasetRecord["groundTruthFrames"] is not None:
+            # Same-pixel pairs give an exact alignment, so ICP is not needed.
+            groundTruthScores, similarityTransform = (
+                VggtReconstructionEvaluator._scoreAgainstGroundTruthFrames(
+                    parsedBatch, datasetRecord["groundTruthFrames"]
+                )
             )
-        )
-        similarityTransform = VggtReconstructionEvaluator._alignSourcePointsToReference(
-            alignmentSourcePoints, alignmentReferencePoints
-        )
+        else:
+            alignmentSourcePoints = (
+                VggtReconstructionEvaluator._downsamplePointCoordinates(
+                    filteredPointCoordinates,
+                    VggtReconstructionEvaluator.ALIGNMENT_POINT_COUNT,
+                    randomGenerator,
+                )
+            )
+            alignmentReferencePoints = (
+                VggtReconstructionEvaluator._downsamplePointCoordinates(
+                    referenceMetricPoints,
+                    VggtReconstructionEvaluator.ALIGNMENT_POINT_COUNT,
+                    randomGenerator,
+                )
+            )
+            similarityTransform = (
+                VggtReconstructionEvaluator._alignSourcePointsToReference(
+                    alignmentSourcePoints, alignmentReferencePoints
+                )
+            )
         filteredMetricPoints = VggtReconstructionEvaluator._downsamplePointCoordinates(
             filteredPointCoordinates,
             VggtReconstructionEvaluator.METRIC_POINT_COUNT,
@@ -729,6 +800,8 @@ class VggtReconstructionEvaluator:
         )
         metricRow = {
             "sceneId": datasetRecord["sceneId"],
+            "seriesId": datasetRecord["seriesId"] or datasetRecord["sceneId"],
+            "baselineMeters": datasetRecord["baselineMeters"],
             "batchIndex": parsedBatch["batchIndex"],
             "frameIndices": ";".join(
                 str(frameIndex) for frameIndex in parsedBatch["frameIndices"]
@@ -790,6 +863,7 @@ class VggtReconstructionEvaluator:
             "meanConsecutiveRotationDegrees": VggtReconstructionEvaluator._meanConsecutiveRotationDegrees(
                 parsedBatch["cameraToWorldMatrices"]
             ),
+            **groundTruthScores,
             "accuracyDistanceSamples": [
                 float(distance) for distance in filteredAccuracyDistances[sampleIndices]
             ],
@@ -813,6 +887,178 @@ class VggtReconstructionEvaluator:
             ],
         }
         return metricRow, plotPayload
+
+    @staticmethod
+    def _scoreAgainstGroundTruthFrames(
+        parsedBatch: dict[str, Any], groundTruthFrames: dict[str, np.ndarray]
+    ) -> tuple[dict[str, float | None], np.ndarray]:
+        """Score a batch pixel by pixel against ground-truth depth and cameras on the same pixel grid.
+
+        Every predicted pixel is paired with the ground-truth point unprojected from the same
+        pixel, so one Open3D Umeyama fit per output (depth with cameras, and the point map)
+        aligns it with no ICP. Returns the scores, in ground-truth units, and the point-map
+        transform that the Chamfer-style scores reuse.
+        """
+        frameCount = parsedBatch["frameCount"]
+        imageHeight = parsedBatch["imageHeight"]
+        imageWidth = parsedBatch["imageWidth"]
+        groundTruthFrameIndices = [
+            int(frameIndex) for frameIndex in groundTruthFrames["frameIndices"]
+        ]
+        if groundTruthFrameIndices != parsedBatch["frameIndices"]:
+            raise ValueError(
+                f"Ground-truth frames {groundTruthFrameIndices} do not match batch "
+                f"{parsedBatch['batchIndex']} frame indices {parsedBatch['frameIndices']}"
+            )
+        groundTruthDepthMaps = groundTruthFrames["depthMaps"].astype(np.float64)
+        if groundTruthDepthMaps.shape != (frameCount, imageHeight, imageWidth):
+            raise ValueError(
+                f"Ground-truth depth pixel grid {groundTruthDepthMaps.shape[1:]} does not match the "
+                f"prediction pixel grid {(imageHeight, imageWidth)}; pixel-matched scoring needs the same grid"
+            )
+        if parsedBatch["depthMaps"] is None:
+            raise ValueError(
+                f"Batch {parsedBatch['batchIndex']} has no depth output to score against ground truth"
+            )
+        groundTruthCameraToWorld = groundTruthFrames["cameraToWorldMatrices"].astype(
+            np.float64
+        )
+        groundTruthWorldPoints = unproject_depth_map_to_point_map(
+            groundTruthDepthMaps[..., None],
+            np.linalg.inv(groundTruthCameraToWorld)[:, :3, :],
+            np.broadcast_to(
+                groundTruthFrames["intrinsicMatrix"].astype(np.float64),
+                (frameCount, 3, 3),
+            ),
+        )
+        predictedWorldToCamera, predictedIntrinsics = pose_encoding_to_extri_intri(
+            torch.from_numpy(parsedBatch["poseEncoding"][None]),
+            image_size_hw=(imageHeight, imageWidth),
+            build_intrinsics=True,
+        )
+        depthCameraWorldPoints = unproject_depth_map_to_point_map(
+            parsedBatch["depthMaps"][..., None],
+            predictedWorldToCamera[0].numpy(),
+            predictedIntrinsics[0].numpy(),
+        )
+        validPixelMask = (
+            np.isfinite(groundTruthDepthMaps)
+            & (groundTruthDepthMaps > 0.0)
+            & np.isfinite(depthCameraWorldPoints).all(axis=-1)
+            & np.isfinite(parsedBatch["worldPoints"]).all(axis=-1)
+        )
+        if int(validPixelMask.sum()) < 3:
+            raise ValueError(
+                f"Batch {parsedBatch['batchIndex']} has fewer than 3 pixels with ground-truth depth"
+            )
+        matchedGroundTruthPoints = groundTruthWorldPoints[validPixelMask]
+        depthCameraTransform = (
+            VggtReconstructionEvaluator._estimatePixelMatchedSimilarityTransform(
+                depthCameraWorldPoints[validPixelMask], matchedGroundTruthPoints
+            )
+        )
+        pointMapTransform = (
+            VggtReconstructionEvaluator._estimatePixelMatchedSimilarityTransform(
+                parsedBatch["worldPoints"][validPixelMask], matchedGroundTruthPoints
+            )
+        )
+        depthCameraPointErrors = np.linalg.norm(
+            VggtReconstructionEvaluator._applySimilarityTransform(
+                depthCameraWorldPoints.reshape(-1, 3), depthCameraTransform
+            ).reshape(depthCameraWorldPoints.shape)
+            - groundTruthWorldPoints,
+            axis=-1,
+        )
+        pointMapPointErrors = np.linalg.norm(
+            VggtReconstructionEvaluator._applySimilarityTransform(
+                parsedBatch["worldPoints"][validPixelMask], pointMapTransform
+            )
+            - matchedGroundTruthPoints,
+            axis=1,
+        )
+        depthScale = float(np.cbrt(np.linalg.det(depthCameraTransform[:3, :3])))
+        depthRatios = (
+            depthScale
+            * parsedBatch["depthMaps"]
+            / np.where(validPixelMask, groundTruthDepthMaps, 1.0)
+        )
+        alignmentRotation = depthCameraTransform[:3, :3] / depthScale
+        alignedCameraCenters = VggtReconstructionEvaluator._applySimilarityTransform(
+            parsedBatch["cameraCenters"], depthCameraTransform
+        )
+        rotationErrorDegrees = []
+        for predictedCameraToWorld, groundTruthMatrix in zip(
+            parsedBatch["cameraToWorldMatrices"], groundTruthCameraToWorld
+        ):
+            relativeRotation = (
+                alignmentRotation @ predictedCameraToWorld[:3, :3]
+            ).T @ groundTruthMatrix[:3, :3]
+            cosine = float((np.trace(relativeRotation) - 1.0) / 2.0)
+            rotationErrorDegrees.append(
+                float(np.degrees(np.arccos(np.clip(cosine, -1.0, 1.0))))
+            )
+        sharedPixelMask = validPixelMask & groundTruthFrames.get(
+            "sharedRegionPixelMask", np.zeros_like(validPixelMask)
+        ).astype(bool)
+        hasSharedPixels = bool(sharedPixelMask.any())
+        groundTruthScores = {
+            "depthAbsoluteRelativeError": float(
+                np.mean(np.abs(depthRatios[validPixelMask] - 1.0))
+            ),
+            "depthDeltaBelow125": float(
+                np.mean(
+                    np.maximum(
+                        depthRatios[validPixelMask], 1.0 / depthRatios[validPixelMask]
+                    )
+                    < 1.25
+                )
+            ),
+            "depthCameraMedianPointErrorMeters": float(
+                np.median(depthCameraPointErrors[validPixelMask])
+            ),
+            "pointMapMedianPointErrorMeters": float(np.median(pointMapPointErrors)),
+            "cameraCenterMeanErrorMeters": float(
+                np.mean(
+                    np.linalg.norm(
+                        alignedCameraCenters - groundTruthCameraToWorld[:, :3, 3],
+                        axis=1,
+                    )
+                )
+            ),
+            "cameraRotationMeanErrorDegrees": float(np.mean(rotationErrorDegrees)),
+            "sharedRegionDepthAbsoluteRelativeError": (
+                float(np.mean(np.abs(depthRatios[sharedPixelMask] - 1.0)))
+                if hasSharedPixels
+                else None
+            ),
+            "sharedRegionMedianPointErrorMeters": (
+                float(np.median(depthCameraPointErrors[sharedPixelMask]))
+                if hasSharedPixels
+                else None
+            ),
+        }
+        return groundTruthScores, pointMapTransform
+
+    @staticmethod
+    def _estimatePixelMatchedSimilarityTransform(
+        sourcePoints: np.ndarray, referencePoints: np.ndarray
+    ) -> np.ndarray:
+        """Open3D's Umeyama fit (scale, rotation, translation) between point pairs that share a pixel."""
+        pairIndices = np.arange(sourcePoints.shape[0], dtype=np.int32)
+        return np.asarray(
+            o3d.pipelines.registration.TransformationEstimationPointToPoint(
+                with_scaling=True
+            ).compute_transformation(
+                o3d.geometry.PointCloud(
+                    o3d.utility.Vector3dVector(sourcePoints.astype(np.float64))
+                ),
+                o3d.geometry.PointCloud(
+                    o3d.utility.Vector3dVector(referencePoints.astype(np.float64))
+                ),
+                o3d.utility.Vector2iVector(np.column_stack([pairIndices, pairIndices])),
+            ),
+            dtype=np.float64,
+        )
 
     @staticmethod
     def _expectedFieldOfViewDegrees(
@@ -1868,7 +2114,7 @@ class VggtReconstructionEvaluator:
         lines = [
             "VGGT reconstruction evaluation",
             f"Reference: {referenceDescription}",
-            "Point distances are in the reference cloud's arbitrary scene scale after similarity alignment. They are not meters.",
+            "Point distances are in the reference cloud's units after similarity alignment: meters for metric ground truth, an arbitrary scale for a VGGT stand-in reference.",
             "Symmetric Chamfer is the average of the two directed mean nearest-neighbor distances.",
             f"Filtered scores keep world points at or above the {VggtReconstructionEvaluator.CONFIDENCE_KEEP_PERCENTILE:g}th percentile of world_points_conf.",
             f"F-score counts points within {VggtReconstructionEvaluator.F_SCORE_DIAGONAL_FRACTION:.1%} of the reference diagonal.",
@@ -1894,6 +2140,30 @@ class VggtReconstructionEvaluator:
                 f"{VggtReconstructionEvaluator._summaryNumber(metricRow['forwardSeconds']):>8} "
                 f"{VggtReconstructionEvaluator._summaryNumber(metricRow['meanConsecutiveRotationDegrees']):>8}"
             )
+        groundTruthRows = [
+            metricRow
+            for metricRow in metricRows
+            if metricRow.get("depthAbsoluteRelativeError") is not None
+        ]
+        if groundTruthRows:
+            lines.extend(
+                [
+                    "",
+                    "Pixel-matched ground-truth scores (one Open3D Umeyama fit per output on same-pixel pairs, ground-truth units)",
+                    f"{'batch':>5} {'depthRel':>9} {'delta1':>8} {'dcErr':>9} {'pmErr':>9} {'camErr':>9} {'rotDeg':>8} {'shRel':>9} {'shErr':>9}",
+                ]
+            )
+            for metricRow in groundTruthRows:
+                lines.append(
+                    f"{metricRow['batchIndex']:5d} "
+                    + " ".join(
+                        f"{VggtReconstructionEvaluator._summaryNumber(metricRow[fieldName]):>{columnWidth}}"
+                        for fieldName, columnWidth in zip(
+                            VggtReconstructionEvaluator.GROUND_TRUTH_METRIC_FIELD_NAMES,
+                            (9, 8, 9, 9, 9, 8, 9, 9),
+                        )
+                    )
+                )
         lines.extend(["", "Observations"])
         lines.extend(
             VggtReconstructionEvaluator._observationLines(scoredRows, overlapValues)
