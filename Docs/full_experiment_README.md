@@ -6,15 +6,15 @@ This workflow is on branch `full-experiment`, based on `tony/vggt-inference` com
 
 | Fixed part | Notebook | Anchors | Cases / joint forward passes | Input image paths | Group member |
 | --- | --- | ---: | ---: | ---: | --- |
-| 1 of 4 | [Part 1](../Colab/full_experiment_part_1_of_4.ipynb) | 38 | 380 | 3,800 | Fill in name |
-| 2 of 4 | [Part 2](../Colab/full_experiment_part_2_of_4.ipynb) | 37 | 370 | 3,700 | Fill in name |
-| 3 of 4 | [Part 3](../Colab/full_experiment_part_3_of_4.ipynb) | 37 | 370 | 3,700 | Fill in name |
-| 4 of 4 | [Part 4](../Colab/full_experiment_part_4_of_4.ipynb) | 37 | 370 | 3,700 | Fill in name |
+| 1 of 4 | [Part 1](../Colab/full_experiment_part_1_of_4_connor.ipynb) | 38 | 380 | 3,800 | Connor |
+| 2 of 4 | [Part 2](../Colab/full_experiment_part_2_of_4_ayush.ipynb) | 37 | 370 | 3,700 | Ayush |
+| 3 of 4 | [Part 3](../Colab/full_experiment_part_3_of_4_tony.ipynb) | 37 | 370 | 3,700 | Tony |
+| 4 of 4 | [Part 4](../Colab/full_experiment_part_4_of_4_jack.ipynb) | 37 | 370 | 3,700 | Jack |
 | Total | Four distinct notebooks | 149 | 1,490 | 14,900 | |
 
 149 anchors cannot divide exactly by four. Sorted anchor IDs are distributed round-robin, spreading scene blocks across parts while keeping every anchor's ten conditions with one person. [assignments.json](../Inputs/FullExperiment/assignments.json) contains the complete frozen anchor/case list for every part and the original dataset manifest's SHA-256 and plan ID. Missing anchor numbers are intentional. Never repartition based on whichever folders happen to be downloaded.
 
-**Rename a notebook to a group member's name if useful, but never change its `PART_ID`.** Each notebook displays its owner, part number, complete anchor list, and case count. Fill in the roster before running. Keep one active session per assigned part. Existing owner/configuration mismatches are rejected, but Drive filesystem checks are not a distributed locking service: two copies of the same owner's notebook must not run concurrently.
+**Rename a notebook to a group member's name if useful, but never change its `PART_ID`.** Each notebook displays its owner, part number, complete anchor list, and case count. The notebook owner names are preset to match the roster. Keep one active session per assigned part. Existing owner/configuration mismatches are rejected, but Drive filesystem checks are not a distributed locking service: two copies of the same owner's notebook must not run concurrently.
 
 ## Inputs: use the TWO existing archives
 
@@ -58,7 +58,7 @@ Per-case ten-frame depth directories are not required. The two ZIPs, extracted a
 ## Run your notebook
 
 1. Open exactly your assigned notebook in Google Colab. Select **Runtime → Change runtime type → T4 GPU → Runtime Version 2026.07 (Python 3.12)**. If the version selector is unavailable, connect and use the command palette's **Change runtime version** command. Reconnect and rerun from the top after changing versions. Each teammate should select the same runtime version. Colab may require selecting it again in a new session.
-2. Set `OWNER_NAME`, `RGB_ZIP_PATH`, and `GROUND_TRUTH_ZIP_PATH`. Set `RESULTS_ROOT` if your Drive organization differs. Do not change the fixed part number.
+2. Check your preset `OWNER_NAME` and set `RGB_ZIP_PATH` and `GROUND_TRUTH_ZIP_PATH`. Set `RESULTS_ROOT` if your Drive organization differs. Do not change the fixed part number.
 3. Agree on `RUN_NAME` and use the same code revision and settings across all four notebooks. The code commit is printed. An existing checkout is reused rather than silently updated on resume. To test a later code revision, use a new checkout and result run directory. Keep the code fixed for the actual experiment.
 4. Run setup and preflight. These validate all assigned inputs and targets before weights are loaded. The VGGT source revision and supporting package versions are pinned; Colab retains its CUDA-compatible Torch/torchvision. Runs record their actual Torch version, and merging rejects differing configurations.
 5. Recommended pilot: set `PILOT_ONLY=True` for one complete anchor (ten cases). Inspect the prediction receipts, metrics, and coverage. Then set it back to `False` and run again: the first anchor's verified results are reused.

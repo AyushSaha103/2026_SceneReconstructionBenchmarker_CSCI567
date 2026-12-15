@@ -45,11 +45,12 @@ class FullExperimentTest(unittest.TestCase):
         self.assertEqual(len(allCases), 1490)
         self.assertEqual(len(set(allCases)), 1490)
         self.assertEqual([len(part["anchorIds"]) for part in assignments["parts"].values()], [38, 37, 37, 37])
-        for partId in range(1, 5):
-            notebook = json.loads((repository / f"Colab/full_experiment_part_{partId}_of_4.ipynb").read_text())
+        for partId, owner in enumerate(("Connor", "Ayush", "Tony", "Jack"), start=1):
+            notebook = json.loads((repository / f"Colab/full_experiment_part_{partId}_of_4_{owner.lower()}.ipynb").read_text())
             code = "\n".join("".join(cell["source"]) for cell in notebook["cells"] if cell["cell_type"] == "code")
             ast.parse(code)
             self.assertIn(f"PART_ID = {partId}", code)
+            self.assertIn(f'OWNER_NAME = "{owner}"', code)
             self.assertIn("--rgb-archive", code)
             self.assertIn("--ground-truth-archive", code)
 
