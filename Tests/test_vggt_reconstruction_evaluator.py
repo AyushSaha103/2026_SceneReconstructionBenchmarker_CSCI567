@@ -98,6 +98,37 @@ class VggtReconstructionEvaluatorGroundTruthTest(unittest.TestCase):
             self.assertIsNone(metricRow[fieldName])
         self.assertTrue(np.isfinite(metricRow["filteredSymmetricChamferDistance"]))
 
+    def testSweepMergesSetsAndPlotsAgainstCameraBaseline(self) -> None:
+        metricsJsonFilePaths = []
+        for setName, cameraStepMeters in (("V99/baseline_0000mm", 0.0), ("V99/baseline_0300mm", 0.1)):
+            _, outputDirectory = self.evaluateSet(self.writeNativeSet(setName, cameraStepMeters), FakeVggtModel())
+            metricsJsonFilePaths.append(str(outputDirectory / "metrics.json"))
+        sweepDirectory = self.temporaryPath / "Outputs" / "sweep"
+        sweepResult = VggtReconstructionEvaluator.writeMetricSweep(metricsJsonFilePaths, str(sweepDirectory))
+        np.testing.assert_allclose(sorted(metricRow["baselineMeters"] for metricRow in sweepResult["metricRows"]), [0.0, 0.3])
+        self.assertIn("Camera baseline (m)", sweepResult["summaryText"])
+        self.assertTrue((sweepDirectory / "metrics.csv").is_file())
+        self.assertTrue((sweepDirectory / "sweep_summary.txt").is_file())
+        for figureName in (
+            "metric_curves.png",
+            "interactive_metric_curves.html",
+            "ground_truth_metric_curves.png",
+            "interactive_ground_truth_metric_curves.html",
+        ):
+            self.assertTrue((sweepDirectory / "figures" / figureName).is_file(), figureName)
+
+    def testSweepStillPlotsRowsWrittenBeforeSeriesAndBaselineExisted(self) -> None:
+        _, outputDirectory = self.evaluateSet(self.writeNativeSet("V99/baseline_0300mm"), FakeVggtModel())
+        metricRows = json.loads((outputDirectory / "metrics.json").read_text(encoding="utf-8"))
+        for metricRow in metricRows:
+            for fieldName in ("seriesId", "baselineMeters", *VggtReconstructionEvaluator.GROUND_TRUTH_METRIC_FIELD_NAMES):
+                metricRow.pop(fieldName)
+        oldMetricsJsonPath = self.temporaryPath / "old_metrics.json"
+        oldMetricsJsonPath.write_text(json.dumps(metricRows), encoding="utf-8")
+        sweepResult = VggtReconstructionEvaluator.writeMetricSweep([str(oldMetricsJsonPath)], str(self.temporaryPath / "Outputs" / "old_sweep"))
+        self.assertIn("Mean sampled frame index", sweepResult["summaryText"])
+        self.assertFalse((self.temporaryPath / "Outputs" / "old_sweep" / "figures" / "ground_truth_metric_curves.png").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

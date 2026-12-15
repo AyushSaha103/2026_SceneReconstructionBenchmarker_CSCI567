@@ -320,6 +320,110 @@ class VggtReconstructionEvaluator:
         }
 
     @staticmethod
+    def writeMetricSweep(
+        metricsJsonFilePaths: list[str], outputDirectoryPath: str
+    ) -> dict[str, Any]:
+        """Merge metrics.json tables from several evaluation folders and redraw the curves across all of them.
+
+        For a sweep such as the parallax experiment, where each set is evaluated into its own
+        folder: the curves then run across sets, with camera baseline on the x axis when every
+        row has one, and one line per series. Writes metrics.csv, metrics.json, figures/ and
+        sweep_summary.txt.
+        """
+        metricRows: list[dict[str, Any]] = []
+        for metricsJsonFilePath in metricsJsonFilePaths:
+            metricRows.extend(
+                json.loads(Path(metricsJsonFilePath).read_text(encoding="utf-8"))
+            )
+        if len(metricRows) == 0:
+            raise ValueError("The metrics.json files contain no metric rows")
+        outputDirectory = Path(outputDirectoryPath)
+        figureDirectory = outputDirectory / "figures"
+        figureDirectory.mkdir(parents=True, exist_ok=True)
+        VggtReconstructionEvaluator._writeMetricTable(outputDirectory, metricRows)
+        figurePaths = list(
+            VggtReconstructionEvaluator._writeMetricCurveFigures(
+                figureDirectory, metricRows
+            )
+        )
+        if VggtReconstructionEvaluator._rowsHaveGroundTruthScores(metricRows):
+            figurePaths.extend(
+                VggtReconstructionEvaluator._writeMetricCurveFigures(
+                    figureDirectory,
+                    metricRows,
+                    VggtReconstructionEvaluator.GROUND_TRUTH_METRIC_CURVES,
+                    "ground_truth_metric_curves",
+                    "VGGT ground-truth scores",
+                )
+            )
+        summaryText = VggtReconstructionEvaluator._buildSweepSummary(
+            metricRows, [str(figurePath) for figurePath in figurePaths]
+        )
+        summaryPath = outputDirectory / "sweep_summary.txt"
+        summaryPath.write_text(summaryText, encoding="utf-8")
+        return {
+            "outputDirectoryPath": str(outputDirectory),
+            "metricRows": metricRows,
+            "summaryText": summaryText,
+            "figurePaths": [str(summaryPath), *[str(path) for path in figurePaths]],
+        }
+
+    @staticmethod
+    def _buildSweepSummary(
+        metricRows: list[dict[str, Any]], figurePaths: list[str]
+    ) -> str:
+        scoredRows = VggtReconstructionEvaluator._rowsForTrendPlots(metricRows)
+        horizontalAxisLabel, horizontalValues = (
+            VggtReconstructionEvaluator._trendHorizontalValues(scoredRows)
+        )
+        summaryFields = (
+            ("depthAbsoluteRelativeError", "depthRel"),
+            ("depthCameraMedianPointErrorMeters", "dcErr"),
+            ("pointMapMedianPointErrorMeters", "pmErr"),
+            ("sharedRegionDepthAbsoluteRelativeError", "shRel"),
+            ("cameraCenterMeanErrorMeters", "camErr"),
+            ("filteredSymmetricChamferDistance", "chamfer"),
+        )
+        lines = [
+            "VGGT sweep summary",
+            f"Rows: {len(scoredRows)}",
+            f"Horizontal axis: {horizontalAxisLabel}",
+            "Ground-truth columns are in ground-truth units after one pixel-matched alignment per reconstruction.",
+            "",
+            f"{'series':>10} {'x':>8} "
+            + " ".join(f"{columnName:>9}" for _fieldName, columnName in summaryFields),
+        ]
+        for horizontalValue, metricRow in sorted(
+            zip(horizontalValues, scoredRows),
+            key=lambda pair: (
+                VggtReconstructionEvaluator._seriesIdOfRow(pair[1]),
+                pair[0],
+            ),
+        ):
+            lines.append(
+                f"{VggtReconstructionEvaluator._seriesIdOfRow(metricRow):>10} {horizontalValue:>8.4g} "
+                + " ".join(
+                    f"{VggtReconstructionEvaluator._summaryNumber(metricRow.get(fieldName)):>9}"
+                    for fieldName, _columnName in summaryFields
+                )
+            )
+        lines.extend(
+            ["", f"Pearson r with {horizontalAxisLabel.lower()} across all rows"]
+        )
+        for fieldName, curveTitle, _unit in (
+            VggtReconstructionEvaluator.METRIC_CURVES
+            + VggtReconstructionEvaluator.GROUND_TRUTH_METRIC_CURVES
+        ):
+            correlation = VggtReconstructionEvaluator._pearsonCorrelation(
+                horizontalValues,
+                [metricRow.get(fieldName) for metricRow in scoredRows],
+            )
+            if correlation is not None:
+                lines.append(f"  {curveTitle}: r = {correlation:.2f}")
+        lines.extend(["", "Figures", *figurePaths])
+        return "\n".join(lines) + "\n"
+
+    @staticmethod
     def _normalizeFrameIndices(frameIndices: list[int], batchIndex: int) -> list[int]:
         if len(frameIndices) == 0:
             raise ValueError(f"Batch {batchIndex} has no frame indices")
@@ -1569,7 +1673,28 @@ class VggtReconstructionEvaluator:
                 figureDirectory, plotPayloads, referenceDescription
             ),
         ]
+        if VggtReconstructionEvaluator._rowsHaveGroundTruthScores(metricRows):
+            figurePaths.append(
+                VggtReconstructionEvaluator._writeMetricCurveFigures(
+                    figureDirectory,
+                    metricRows,
+                    VggtReconstructionEvaluator.GROUND_TRUTH_METRIC_CURVES,
+                    "ground_truth_metric_curves",
+                    "VGGT ground-truth scores",
+                )
+            )
         return [str(path) for pathGroup in figurePaths for path in pathGroup]
+
+    @staticmethod
+    def _rowsHaveGroundTruthScores(metricRows: list[dict[str, Any]]) -> bool:
+        return any(
+            metricRow.get("depthAbsoluteRelativeError") is not None
+            for metricRow in metricRows
+        )
+
+    @staticmethod
+    def _seriesIdOfRow(metricRow: dict[str, Any]) -> str:
+        return str(metricRow.get("seriesId") or metricRow["sceneId"])
 
     @staticmethod
     def _rowsForTrendPlots(metricRows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -1583,7 +1708,14 @@ class VggtReconstructionEvaluator:
     @staticmethod
     def _trendHorizontalValues(
         metricRows: list[dict[str, Any]],
-    ) -> tuple[bool, list[float]]:
+    ) -> tuple[str, list[float]]:
+        """Return the x-axis label and values: camera baseline, else overlap fraction, else mean frame index."""
+        if len(metricRows) > 0 and all(
+            metricRow.get("baselineMeters") is not None for metricRow in metricRows
+        ):
+            return "Camera baseline (m)", [
+                float(metricRow["baselineMeters"]) for metricRow in metricRows
+            ]
         useOverlapFraction = len(metricRows) > 0 and all(
             metricRow["overlapFraction"] is not None for metricRow in metricRows
         )
@@ -1602,47 +1734,61 @@ class VggtReconstructionEvaluator:
                 if len(frameIndices) > 0
                 else float(metricRow["batchIndex"])
             )
-        return useOverlapFraction, horizontalValues
-
-    @staticmethod
-    def _writeMetricCurveFigures(
-        figureDirectory: Path, metricRows: list[dict[str, Any]]
-    ) -> list[Path]:
-        plottedRows = VggtReconstructionEvaluator._rowsForTrendPlots(metricRows)
-        useOverlapFraction, _horizontalValues = (
-            VggtReconstructionEvaluator._trendHorizontalValues(plottedRows)
-        )
         horizontalAxisLabel = (
             "Consecutive-frame overlap fraction"
             if useOverlapFraction
             else "Mean sampled frame index"
         )
+        return horizontalAxisLabel, horizontalValues
+
+    @staticmethod
+    def _writeMetricCurveFigures(
+        figureDirectory: Path,
+        metricRows: list[dict[str, Any]],
+        metricCurves: tuple[tuple[str, str, str], ...] | None = None,
+        fileStem: str = "metric_curves",
+        figureTitle: str = "VGGT scores",
+    ) -> list[Path]:
+        """Draw one panel per curve, one line per series, against the trend x axis."""
+        metricCurves = metricCurves or VggtReconstructionEvaluator.METRIC_CURVES
+        plottedRows = VggtReconstructionEvaluator._rowsForTrendPlots(metricRows)
+        horizontalAxisLabel, _horizontalValues = (
+            VggtReconstructionEvaluator._trendHorizontalValues(plottedRows)
+        )
         sceneIds = list(
-            dict.fromkeys(str(metricRow["sceneId"]) for metricRow in plottedRows)
+            dict.fromkeys(
+                VggtReconstructionEvaluator._seriesIdOfRow(metricRow)
+                for metricRow in plottedRows
+            )
         )
         sceneColors = {
             sceneId: plt.cm.tab10(sceneIndex % 10)
             for sceneIndex, sceneId in enumerate(sceneIds)
         }
-        figure, axes = plt.subplots(2, 4, figsize=(14.5, 7.2), constrained_layout=True)
+        panelRowCount = (len(metricCurves) + 3) // 4
+        figure, axes = plt.subplots(
+            panelRowCount,
+            4,
+            figsize=(14.5, 3.6 * panelRowCount),
+            constrained_layout=True,
+            squeeze=False,
+        )
         plotlyFigure = make_subplots(
-            rows=2,
+            rows=panelRowCount,
             cols=4,
-            subplot_titles=[
-                curve[1] for curve in VggtReconstructionEvaluator.METRIC_CURVES
-            ],
+            subplot_titles=[curve[1] for curve in metricCurves],
         )
         for curveIndex, (fieldName, curveTitle, verticalAxisLabel) in enumerate(
-            VggtReconstructionEvaluator.METRIC_CURVES
+            metricCurves
         ):
             axis = axes[curveIndex // 4, curveIndex % 4]
             for sceneId in sceneIds:
                 sceneRows = [
                     metricRow
                     for metricRow in plottedRows
-                    if str(metricRow["sceneId"]) == sceneId
+                    if VggtReconstructionEvaluator._seriesIdOfRow(metricRow) == sceneId
                 ]
-                _sceneUsesOverlap, sceneHorizontalValues = (
+                _sceneAxisLabel, sceneHorizontalValues = (
                     VggtReconstructionEvaluator._trendHorizontalValues(sceneRows)
                 )
                 verticalValues = [metricRow.get(fieldName) for metricRow in sceneRows]
@@ -1702,16 +1848,14 @@ class VggtReconstructionEvaluator:
             axis.set_ylabel(verticalAxisLabel)
             if curveIndex == 0 and len(sceneIds) > 1:
                 axis.legend(frameon=False)
-        figure.suptitle(
-            "VGGT scores against overlap"
-            if useOverlapFraction
-            else "VGGT scores against position in the clip"
-        )
-        staticPath = figureDirectory / "metric_curves.png"
+        figure.suptitle(f"{figureTitle} against {horizontalAxisLabel.lower()}")
+        staticPath = figureDirectory / f"{fileStem}.png"
         figure.savefig(staticPath, dpi=140)
         plt.close(figure)
-        plotlyFigure.update_layout(title="VGGT scores", height=720, width=1280)
-        interactivePath = figureDirectory / "interactive_metric_curves.html"
+        plotlyFigure.update_layout(
+            title=figureTitle, height=360 * panelRowCount, width=1280
+        )
+        interactivePath = figureDirectory / f"interactive_{fileStem}.html"
         plotlyFigure.write_html(str(interactivePath), include_plotlyjs=True)
         return [staticPath, interactivePath]
 
