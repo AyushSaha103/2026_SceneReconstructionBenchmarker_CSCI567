@@ -108,6 +108,17 @@ class VggtFrameBatchInferenceRunnerTest(unittest.TestCase):
         for geometryKey in ("cameraIntrinsicMatrices", "cameraToWorldMatrices", "depthMaps", "depthUnprojectedWorldPoints", "pointMapWorldPoints"):
             np.testing.assert_allclose(loadedBatch[geometryKey], predictionBatch[geometryKey], atol=1e-6)
 
+    def testPredictionsFromAnotherSetAreRejected(self) -> None:
+        predictionBatch = self.runFakeInference([[0, 1]])[0]
+        npzFilePath = Path(self.temporaryDirectory.name) / "saved" / "vggt_predictions_batch_0.npz"
+        VggtFrameBatchInferenceRunner.saveVggtPredictionBatch(predictionBatch, str(npzFilePath))
+        loadedBatch = VggtFrameBatchInferenceRunner.loadVggtPredictionBatch(str(npzFilePath))
+        VggtFrameBatchInferenceRunner.verifyPredictionBatchMatchesSetFrames(loadedBatch, str(self.setDirectory))
+        otherSetDirectory = Path(self.temporaryDirectory.name) / "V99" / "baseline_0000mm"
+        writeSyntheticParallaxSet(otherSetDirectory, frameCount=4, randomSeed=1)
+        with self.assertRaisesRegex(ValueError, "were not made from"):
+            VggtFrameBatchInferenceRunner.verifyPredictionBatchMatchesSetFrames(loadedBatch, str(otherSetDirectory))
+
     def testPredictionsAreAcceptedByTheVggtEvaluator(self) -> None:
         frameIndexBatches = [[0, 1, 2, 3]]
         nativeSetDirectory = Path(self.temporaryDirectory.name) / "V98" / "baseline_0300mm"

@@ -28,6 +28,7 @@ def writeSyntheticParallaxSet(
     imageHeight: int = 42,
     cameraStepMeters: float = SYNTHETIC_CAMERA_STEP_METERS,
     focalLengthPixels: float = SYNTHETIC_FOCAL_LENGTH_PIXELS,
+    randomSeed: int = 0,
 ) -> None:
     """Write rgb/, depth/, cameras.npz, manifest.json and ground_truth_merged.ply in Connor's layout.
 
@@ -43,7 +44,7 @@ def writeSyntheticParallaxSet(
     cameraToWorldMatrices[:, 0, 3] = cameraStepMeters * np.arange(frameCount)
     (setDirectory / "rgb").mkdir(parents=True)
     (setDirectory / "depth").mkdir()
-    randomGenerator = np.random.default_rng(0)
+    randomGenerator = np.random.default_rng(randomSeed)
     frameRecords = []
     for frameIndex in range(frameCount):
         rgbFrame = randomGenerator.integers(0, 256, (imageHeight, imageWidth, 3), dtype=np.uint8)

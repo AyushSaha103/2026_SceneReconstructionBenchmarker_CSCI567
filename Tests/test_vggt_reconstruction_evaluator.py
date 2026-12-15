@@ -68,6 +68,7 @@ class VggtReconstructionEvaluatorGroundTruthTest(unittest.TestCase):
         metricRow, _ = self.evaluateSet(self.writeNativeSet("V99/baseline_0300mm"), FakeVggtModel(sceneScale=0.5))
         self.assertAlmostEqual(metricRow["alignmentScale"], 2.0, places=3)
         self.assertLess(metricRow["depthAbsoluteRelativeError"], 1e-4)
+        self.assertLess(metricRow["depthMedianScaledAbsoluteRelativeError"], 1e-4)
         self.assertGreater(metricRow["depthDeltaBelow125"], 0.9999)
         self.assertLess(metricRow["depthCameraMedianPointErrorMeters"], 1e-4)
         self.assertLess(metricRow["pointMapMedianPointErrorMeters"], 1e-4)
@@ -89,6 +90,8 @@ class VggtReconstructionEvaluatorGroundTruthTest(unittest.TestCase):
         self.assertLess(metricRow["cameraCenterMeanErrorMeters"], 5e-3)
         # The wrong pixels still count against VGGT: AbsRel is about 0.15 * (3 - 1).
         self.assertAlmostEqual(metricRow["depthAbsoluteRelativeError"], 0.3, delta=0.01)
+        # The alignment-free cross-check agrees: median scaling recovers the same 2x scale.
+        self.assertAlmostEqual(metricRow["depthMedianScaledAbsoluteRelativeError"], 0.3, delta=0.01)
 
     def testGroundTruthFramesMustMatchTheBatchFrames(self) -> None:
         setDirectory = self.writeNativeSet("V99/baseline_0300mm")

@@ -34,6 +34,8 @@ def evaluateVggtParallaxPredictions() -> None:
             key=lambda predictionFilePath: int(predictionFilePath.stem.rsplit("_", 1)[1]),
         )
         predictionBatches = [VggtFrameBatchInferenceRunner.loadVggtPredictionBatch(str(predictionFilePath)) for predictionFilePath in predictionFilePaths]
+        for predictionBatch in predictionBatches:
+            VggtFrameBatchInferenceRunner.verifyPredictionBatchMatchesSetFrames(predictionBatch, setDirectoryPath)
         frameIndexBatches = [predictionBatch["frameIndices"] for predictionBatch in predictionBatches]
         setOutputDirectory = OUTPUT_DIRECTORY / parallaxSetName
         for batchIndex, predictionBatch in enumerate(predictionBatches):

@@ -19,8 +19,9 @@ as the path, may contain:
 - referencePointCloudFilePath, a .ply used instead of a prediction batch
 - groundTruthFramesFilePath, an .npz with frameIndices, depthMaps (S, H, W), cameraToWorldMatrices,
   intrinsicMatrix, and sharedRegionPixelMask on the prediction's pixel grid. When present, each
-  output is aligned by one Open3D Umeyama fit on same-pixel point pairs instead of ICP, and depth,
-  camera, and shared-region scores are added in ground-truth units
+  output is aligned on same-pixel point pairs instead of ICP (Open3D RANSAC for a robust start,
+  then Umeyama refits on the best-matching 80% of pairs), and depth, camera, and shared-region
+  scores are added in ground-truth units, plus a median-scaled depth AbsRel that needs no 3D fit
 - seriesId, the curve a row is drawn on (default sceneId)
 - baselineMeters, the camera baseline used as the trend x axis when every row has one
 
@@ -108,6 +109,7 @@ class VggtReconstructionEvaluator:
     # Filled only when the dataset supplies ground-truth frames on the prediction's pixel grid.
     GROUND_TRUTH_METRIC_CURVES = (
         ("depthAbsoluteRelativeError", "Depth AbsRel", "fraction"),
+        ("depthMedianScaledAbsoluteRelativeError", "Depth AbsRel, median scale only", "fraction"),
         ("depthDeltaBelow125", "Depth within 1.25x", "fraction of pixels"),
         ("depthCameraMedianPointErrorMeters", "Depth + camera point error (median)", "ground-truth units"),
         ("pointMapMedianPointErrorMeters", "Point-map point error (median)", "ground-truth units"),
@@ -118,6 +120,7 @@ class VggtReconstructionEvaluator:
     )
     GROUND_TRUTH_METRIC_FIELD_NAMES = (
         "depthAbsoluteRelativeError",
+        "depthMedianScaledAbsoluteRelativeError",
         "depthDeltaBelow125",
         "depthCameraMedianPointErrorMeters",
         "pointMapMedianPointErrorMeters",
@@ -382,6 +385,7 @@ class VggtReconstructionEvaluator:
         )
         summaryFields = (
             ("depthAbsoluteRelativeError", "depthRel"),
+            ("depthMedianScaledAbsoluteRelativeError", "medRel"),
             ("depthCameraMedianPointErrorMeters", "dcErr"),
             ("pointMapMedianPointErrorMeters", "pmErr"),
             ("sharedRegionDepthAbsoluteRelativeError", "shRel"),
@@ -392,7 +396,7 @@ class VggtReconstructionEvaluator:
             "VGGT sweep summary",
             f"Rows: {len(scoredRows)}",
             f"Horizontal axis: {horizontalAxisLabel}",
-            "Ground-truth columns are in ground-truth units after one pixel-matched alignment per reconstruction.",
+            "Ground-truth columns are in ground-truth units after one robust pixel-matched alignment per reconstruction; medRel uses median depth scaling only.",
             "",
             f"{'series':>10} {'x':>8} "
             + " ".join(f"{columnName:>9}" for _fieldName, columnName in summaryFields),
@@ -1003,9 +1007,9 @@ class VggtReconstructionEvaluator:
         """Score a batch pixel by pixel against ground-truth depth and cameras on the same pixel grid.
 
         Every predicted pixel is paired with the ground-truth point unprojected from the same
-        pixel, so one Open3D Umeyama fit per output (depth with cameras, and the point map)
-        aligns it with no ICP. Returns the scores, in ground-truth units, and the point-map
-        transform that the Chamfer-style scores reuse.
+        pixel, so each output (depth with cameras, and the point map) gets a robust similarity
+        alignment with no ICP: Open3D RANSAC, then trimmed Umeyama refits. Returns the scores,
+        in ground-truth units, and the point-map transform that the Chamfer-style scores reuse.
         """
         frameCount = parsedBatch["frameCount"]
         imageHeight = parsedBatch["imageHeight"]
@@ -1090,6 +1094,13 @@ class VggtReconstructionEvaluator:
             * parsedBatch["depthMaps"]
             / np.where(validPixelMask, groundTruthDepthMaps, 1.0)
         )
+        # Alignment-free cross-check: one median depth scale per reconstruction, no 3D fit.
+        medianDepthScale = float(
+            np.median(
+                groundTruthDepthMaps[validPixelMask]
+                / parsedBatch["depthMaps"][validPixelMask]
+            )
+        )
         alignmentRotation = depthCameraTransform[:3, :3] / depthScale
         alignedCameraCenters = VggtReconstructionEvaluator._applySimilarityTransform(
             parsedBatch["cameraCenters"], depthCameraTransform
@@ -1112,6 +1123,16 @@ class VggtReconstructionEvaluator:
         groundTruthScores = {
             "depthAbsoluteRelativeError": float(
                 np.mean(np.abs(depthRatios[validPixelMask] - 1.0))
+            ),
+            "depthMedianScaledAbsoluteRelativeError": float(
+                np.mean(
+                    np.abs(
+                        medianDepthScale
+                        * parsedBatch["depthMaps"][validPixelMask]
+                        / groundTruthDepthMaps[validPixelMask]
+                        - 1.0
+                    )
+                )
             ),
             "depthDeltaBelow125": float(
                 np.mean(
@@ -2380,8 +2401,8 @@ class VggtReconstructionEvaluator:
             lines.extend(
                 [
                     "",
-                    "Pixel-matched ground-truth scores (one Open3D Umeyama fit per output on same-pixel pairs, ground-truth units)",
-                    f"{'batch':>5} {'depthRel':>9} {'delta1':>8} {'dcErr':>9} {'pmErr':>9} {'camErr':>9} {'rotDeg':>8} {'shRel':>9} {'shErr':>9}",
+                    "Pixel-matched ground-truth scores (per output: Open3D RANSAC on same-pixel pairs, then Umeyama refits on the best 80%; ground-truth units; medRel uses median depth scaling only)",
+                    f"{'batch':>5} {'depthRel':>9} {'medRel':>9} {'delta1':>8} {'dcErr':>9} {'pmErr':>9} {'camErr':>9} {'rotDeg':>8} {'shRel':>9} {'shErr':>9}",
                 ]
             )
             for metricRow in groundTruthRows:
@@ -2391,7 +2412,7 @@ class VggtReconstructionEvaluator:
                         f"{VggtReconstructionEvaluator._summaryNumber(metricRow[fieldName]):>{columnWidth}}"
                         for fieldName, columnWidth in zip(
                             VggtReconstructionEvaluator.GROUND_TRUTH_METRIC_FIELD_NAMES,
-                            (9, 8, 9, 9, 9, 8, 9, 9),
+                            (9, 9, 8, 9, 9, 9, 8, 9, 9),
                         )
                     )
                 )

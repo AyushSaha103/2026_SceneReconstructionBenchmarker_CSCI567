@@ -165,6 +165,23 @@ class VggtFrameBatchInferenceRunner:
         return predictionBatch
 
     @staticmethod
+    def verifyPredictionBatchMatchesSetFrames(predictionBatch: dict[str, Any], formattedDatasetFilePath: str) -> None:
+        """Raise ValueError unless the batch was predicted from this set's frames.
+
+        Every set uses frames 0-9, so frame indices cannot tell sets apart. The saved input images
+        can: a prediction file in the wrong set folder would otherwise be scored against the wrong
+        ground truth. Saved images are rounded to uint8, hence the 1/255 tolerance.
+        """
+        expectedImages = VggtBatchSceneReconstructor.preprocessRgbFrameBatchForVggt(
+            ReplicaCadParallaxSetReader.readRgbFrames(formattedDatasetFilePath, predictionBatch["frameIndices"])
+        ).numpy()
+        savedImages = VggtFrameBatchInferenceRunner._numpyFromFirstScene(predictionBatch["vggtOutputs"]["images"])
+        if savedImages.shape != expectedImages.shape or float(np.max(np.abs(savedImages - expectedImages))) > 1.0 / 255.0:
+            raise ValueError(
+                f"Predictions for frames {predictionBatch['frameIndices']} were not made from the images in {formattedDatasetFilePath}"
+            )
+
+    @staticmethod
     def _validateFrameIndexBatches(frameIndexBatches: list[list[int]]) -> None:
         if len(frameIndexBatches) == 0:
             raise ValueError("frameIndexBatches must contain at least one batch")
