@@ -56,6 +56,8 @@ def runVggtParallaxSetInference() -> None:
         for batchIndex, predictionBatch in enumerate(predictionBatches):
             VggtFrameBatchInferenceRunner.saveVggtPredictionBatch(predictionBatch, str(predictionFilePath(parallaxSetName, batchIndex)))
             print(f"[{setNumber}/{len(pendingSetNames)}] {parallaxSetName} batch {batchIndex}: forward {predictionBatch['forwardSeconds']:.1f}s, saved")
+    if device.type == "cuda":
+        print(f"Peak GPU memory: {torch.cuda.max_memory_allocated(device) / 1e9:.1f} GB")
 
 
 if __name__ == "__main__":
