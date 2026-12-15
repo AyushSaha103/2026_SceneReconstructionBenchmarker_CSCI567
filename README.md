@@ -27,21 +27,26 @@ python run_yolo_depth_point_cloud_reconstruction.py
 - **Point Cloud & Camera Trajectory Viewer**: Left-drag to orbit, scroll to zoom, right-drag to pan, close (`X`) to exit.
 - **Comparison Viewer**: Press `Q` / `Esc` or close (`X`) to exit.
 
-## VGGT inference on the parallax sets (No CLI Args)
-`run_vggt_parallax_set_inference_and_evaluation.py` runs VGGT-1B on Connor's ReplicaCAD parallax sets and scores each one with `VggtReconstructionEvaluator`.
+## VGGT on the parallax sets (No CLI Args)
+VGGT-1B runs on Connor's 25 ReplicaCAD parallax sets: views `V02 V05 V13 V24 V34` × `baseline_0000mm … baseline_1000mm`, 10 frames each. Inference and evaluation are separate steps, so inference can run once (on a GPU or the CPU) and evaluation can be repeated from the saved predictions.
 
-- `Helpers/replica_cad_parallax_set_reader.py`: `ReplicaCadParallaxSetReader` reads a set folder (`rgb/`, `depth/`, `cameras.npz`, `manifest.json`) and writes the `evaluation_manifest.json` and `camera_intrinsics.json` the evaluator reads into the output folder. The reference is `ground_truth_merged.ply` moved into the batch's first camera frame (still meters), because that is VGGT's world frame. In Habitat's world frame the evaluator's ICP cannot recover the rotation.
-- `Helpers/vggt_frame_batch_inference_runner.py`: `VggtFrameBatchInferenceRunner.runVggtInferenceOnFrameBatches(frameIndexBatches, formattedDatasetFilePath, vggtModel)` is the inference function. It runs one forward pass per batch of at most 10 frames and returns one dict per batch: the raw `vggtOutputs` and timings the evaluator reads, plus per-frame `cameraIntrinsicMatrices`, `cameraToWorldMatrices`, `depthMaps`, `depthUnprojectedWorldPoints` and `pointMapWorldPoints`. Batches are not stitched; each stays in its own VGGT frame (first camera, arbitrary scale).
+1. **Inference**, `run_vggt_parallax_set_inference.py`: runs all 25 sets by default and saves `Outputs/vggt_parallax_predictions/<view>/<baseline>/vggt_predictions_batch_0.npz` (raw VGGT outputs, about 50 MB per set). It uses CUDA when available. On a CPU-only Mac a set takes about 2.5 minutes. Sets that are already saved are skipped, so a stopped run resumes.
+   - **On Colab:** open `run_vggt_parallax_set_inference_on_colab.ipynb` in Google Colab, pick a T4 GPU and Run all. It clones this branch, fetches Connor's `Examples/`, downloads the weights and saves a zip of the predictions to Google Drive. Unzip it in the repository root.
+2. **Evaluation**, `evaluate_vggt_parallax_predictions.py`: scores every saved set into `Outputs/vggt_parallax_evaluation/<view>/<baseline>/` with `VggtReconstructionEvaluator`, then writes the sweep across sets to `Outputs/vggt_parallax_evaluation/sweep/` (`sweep_summary.txt`, `metrics.csv`, and curves against camera baseline with one line per view).
+
+How the scoring works:
+- `ReplicaCadParallaxSetReader` writes the evaluator's inputs into the output folder. Ground truth is moved into the batch's first camera frame, which is VGGT's world frame: the reference cloud plus `ground_truth_frames_in_first_camera_frame.npz` (per-frame depth, cameras, K, and the view's shared-region pixel mask).
+- Connor's 518x392 images are VGGT's input size, so every predicted pixel pairs with the ground-truth pixel at the same position. The evaluator aligns each output (depth with cameras, and the point map) with one Open3D Umeyama fit on those pairs, with no ICP. It then reports depth AbsRel and δ<1.25, median point error, camera center and rotation error, and the same depth and point scores on the shared region that every baseline sees. Distances are in meters.
+- Without ground-truth frames (for example the Pixel videos), the evaluator keeps its ICP alignment.
 
 Setup:
 - Connor's data at `ReplicaCAD_Parallax_Handoff/Examples/` (from the `connor_parallax` branch).
-- Install VGGT: `pip install git+https://github.com/facebookresearch/vggt` (plus `open3d`, `plotly`, `matplotlib`).
-- Weights: put VGGT-1B at `Models/vggt_1b.pt`, or leave it absent to download `facebook/VGGT-1B` (about 5 GB).
+- Install VGGT: `pip install --no-deps "vggt @ git+https://github.com/facebookresearch/vggt@a288dd0f14786c93483e45524328726ab7b1b4ce"` plus `einops safetensors huggingface_hub open3d plotly matplotlib` (torch and torchvision installed separately).
+- Weights: put VGGT-1B at `Models/vggt_1b.pt` (https://huggingface.co/facebook/VGGT-1B/resolve/main/model.pt), or leave it absent to download `facebook/VGGT-1B` (about 5 GB).
 
-Edit `PARALLAX_SET_NAMES` (all 25 sets are `V02 V05 V13 V24 V34` × `baseline_0000mm … baseline_1000mm`), then run:
 ```bash
-python run_vggt_parallax_set_inference_and_evaluation.py
+python run_vggt_parallax_set_inference.py
+python evaluate_vggt_parallax_predictions.py
 ```
-Outputs go to `Outputs/vggt_parallax_evaluation/<view>/<baseline>/`. It uses CUDA when available. On a CPU-only Mac, one 10-frame set takes a few minutes.
 
 Tests: `python -m unittest discover -s Tests -t . -v`
