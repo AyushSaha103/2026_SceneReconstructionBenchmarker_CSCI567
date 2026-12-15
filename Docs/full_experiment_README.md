@@ -57,13 +57,19 @@ Per-case ten-frame depth directories are not required. The two ZIPs, extracted a
 
 ## Run your notebook
 
-1. Open exactly your assigned notebook in Google Colab. Select a T4 GPU runtime.
+1. Open exactly your assigned notebook in Google Colab. Select **Runtime → Change runtime type → T4 GPU → Runtime Version 2026.07 (Python 3.12)**. If the version selector is unavailable, connect and use the command palette's **Change runtime version** command. Reconnect and rerun from the top after changing versions. Each teammate should select the same runtime version. Colab may require selecting it again in a new session.
 2. Set `OWNER_NAME`, `RGB_ZIP_PATH`, and `GROUND_TRUTH_ZIP_PATH`. Set `RESULTS_ROOT` if your Drive organization differs. Do not change the fixed part number.
 3. Agree on `RUN_NAME` and use the same code revision and settings across all four notebooks. The code commit is printed. An existing checkout is reused rather than silently updated on resume. To test a later code revision, use a new checkout and result run directory. Keep the code fixed for the actual experiment.
 4. Run setup and preflight. These validate all assigned inputs and targets before weights are loaded. The VGGT source revision and supporting package versions are pinned; Colab retains its CUDA-compatible Torch/torchvision. Runs record their actual Torch version, and merging rejects differing configurations.
 5. Recommended pilot: set `PILOT_ONLY=True` for one complete anchor (ten cases). Inspect the prediction receipts, metrics, and coverage. Then set it back to `False` and run again: the first anchor's verified results are reused.
 6. Run the full assignment. Every case performs one joint ten-image forward pass and immediately saves its raw anchor prediction and metrics to Drive. No input reduction, image resizing, frame dropping, or CPU fallback is used to recover from GPU OOM. Failures are recorded and cause a non-success exit after the remaining cases have been attempted.
 7. When your part is complete, run the final export cell and share `part_N_of_4_results.zip` with the person merging results. Raw predictions remain in your Drive folder.
+
+### Dependency-install failures on Python 3.13
+
+The default Colab runtime may use Python 3.13. This experiment pins NumPy 1.26.4 and Open3D 0.19.0; NumPy 1.26.4 supports Python 3.9–3.12. Use the Python 3.12 runtime above instead of changing numeric-library versions separately for each teammate. [NumPy support](https://numpy.org/doc/stable/release/1.26.4-notes.html) and [Colab runtime versions](https://research.google.com/colaboratory/runtime-version-faq.html).
+
+The notebook checks Python before Drive mounting or installation. Setup streams subprocess output with numbered stages, and requests binary wheels for the compiled numeric dependencies to avoid lengthy source-build attempts. `Code commit:` followed by a failure on the requirements-install line means the repository and VGGT install completed but supporting dependencies did not. Changing runtimes clears local `/content` files; Drive archives/results remain available after remounting. This does not validate GPU inference memory: complete the ten-case pilot afterward.
 
 The full-experiment path uses the authors' image loader and pose decoder and keeps the previous published-geometry replacements. CUDA uses FP16 autocast consistently across runners; geometry heads retain the upstream model's behavior. CPU FP32 is available explicitly for local testing, but should not be mixed with the shared CUDA experiment.
 

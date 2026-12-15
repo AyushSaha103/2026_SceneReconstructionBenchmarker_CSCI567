@@ -1,3 +1,4 @@
+# Full experiment Colab target: runtime 2026.07, Python 3.12 (not Python 3.13).
 # Colab keeps its CUDA-compatible torch and torchvision. Install pinned VGGT separately with --no-deps.
 numpy==1.26.4
 Pillow==11.1.0
