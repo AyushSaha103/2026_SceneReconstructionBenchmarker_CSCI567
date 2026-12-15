@@ -14,20 +14,33 @@ from vggt.utils.pose_enc import extri_intri_to_pose_encoding
 SYNTHETIC_DEPTH_METERS = 2.0
 SYNTHETIC_CAMERA_STEP_METERS = 0.1
 SYNTHETIC_FOCAL_LENGTH_PIXELS = 40.0
+SHARED_REFERENCE_MASK_PIXEL_STRIDE = 4
+# Connor's sets are already VGGT's input size, so VGGT pixels line up 1:1 with ground-truth pixels.
+VGGT_NATIVE_WIDTH, VGGT_NATIVE_HEIGHT = 518, 392
+FAKE_VGGT_HORIZONTAL_FIELD_OF_VIEW_RADIANS = 1.2
+FAKE_VGGT_FOCAL_LENGTH_PIXELS = (VGGT_NATIVE_WIDTH / 2) / np.tan(FAKE_VGGT_HORIZONTAL_FIELD_OF_VIEW_RADIANS / 2)
 
 
-def writeSyntheticParallaxSet(setDirectory: Path, frameCount: int = 4, imageWidth: int = 56, imageHeight: int = 42) -> None:
+def writeSyntheticParallaxSet(
+    setDirectory: Path,
+    frameCount: int = 4,
+    imageWidth: int = 56,
+    imageHeight: int = 42,
+    cameraStepMeters: float = SYNTHETIC_CAMERA_STEP_METERS,
+    focalLengthPixels: float = SYNTHETIC_FOCAL_LENGTH_PIXELS,
+) -> None:
     """Write rgb/, depth/, cameras.npz, manifest.json and ground_truth_merged.ply in Connor's layout.
 
-    Camera i sits at x = 0.1 * i looking down +Z, and every pixel sees a wall 2 m away.
+    Camera i sits at x = cameraStepMeters * i looking down +Z, and every pixel sees a wall 2 m away.
+    The view folder also gets a shared_reference_mask.npz whose top-left quarter is shared.
     """
     intrinsicMatrix = np.array([
-        [SYNTHETIC_FOCAL_LENGTH_PIXELS, 0.0, (imageWidth - 1) / 2],
-        [0.0, SYNTHETIC_FOCAL_LENGTH_PIXELS, (imageHeight - 1) / 2],
+        [focalLengthPixels, 0.0, (imageWidth - 1) / 2],
+        [0.0, focalLengthPixels, (imageHeight - 1) / 2],
         [0.0, 0.0, 1.0],
     ])
     cameraToWorldMatrices = np.tile(np.eye(4), (frameCount, 1, 1))
-    cameraToWorldMatrices[:, 0, 3] = SYNTHETIC_CAMERA_STEP_METERS * np.arange(frameCount)
+    cameraToWorldMatrices[:, 0, 3] = cameraStepMeters * np.arange(frameCount)
     (setDirectory / "rgb").mkdir(parents=True)
     (setDirectory / "depth").mkdir()
     randomGenerator = np.random.default_rng(0)
@@ -48,7 +61,7 @@ def writeSyntheticParallaxSet(setDirectory: Path, frameCount: int = 4, imageWidt
         "viewId": setDirectory.parent.name,
         "scene": "Synthetic_wall",
         "imageCount": frameCount,
-        "baselineMeters": SYNTHETIC_CAMERA_STEP_METERS * (frameCount - 1),
+        "baselineMeters": cameraStepMeters * (frameCount - 1),
         "width": imageWidth,
         "height": imageHeight,
         "intrinsics": intrinsicMatrix.tolist(),
@@ -58,16 +71,27 @@ def writeSyntheticParallaxSet(setDirectory: Path, frameCount: int = 4, imageWidt
     wallX, wallY = np.meshgrid(np.linspace(-1.4, 1.7, 62), np.linspace(-1.05, 1.05, 42))
     wallPoints = np.column_stack([wallX.ravel(), wallY.ravel(), np.full(wallX.size, SYNTHETIC_DEPTH_METERS)])
     o3d.io.write_point_cloud(str(setDirectory / "ground_truth_merged.ply"), o3d.geometry.PointCloud(o3d.utility.Vector3dVector(wallPoints)))
+    sharedMaskPath = setDirectory.parent / "shared_reference_mask.npz"
+    if not sharedMaskPath.exists():
+        gridRowCount = -(-imageHeight // SHARED_REFERENCE_MASK_PIXEL_STRIDE)
+        gridColumnCount = -(-imageWidth // SHARED_REFERENCE_MASK_PIXEL_STRIDE)
+        sharedGrid = np.zeros((gridRowCount, gridColumnCount), dtype=bool)
+        sharedGrid[: gridRowCount // 2, : gridColumnCount // 2] = True
+        np.savez_compressed(sharedMaskPath, mask=sharedGrid)
 
 
 class FakeVggtModel(torch.nn.Module):
-    """Return VGGT-shaped outputs for a known scene: batch camera i at x = 0.1 * i, every pixel 2 m deep."""
+    """Return VGGT-shaped outputs for a known scene: batch camera i at x = 0.1 * i, every pixel 2 m deep.
 
-    HORIZONTAL_FIELD_OF_VIEW_RADIANS = 1.2
+    sceneScale multiplies every length, like VGGT's own arbitrary units.
+    """
 
-    def __init__(self) -> None:
+    HORIZONTAL_FIELD_OF_VIEW_RADIANS = FAKE_VGGT_HORIZONTAL_FIELD_OF_VIEW_RADIANS
+
+    def __init__(self, sceneScale: float = 1.0) -> None:
         super().__init__()
         self.deviceAnchor = torch.nn.Parameter(torch.zeros(1))
+        self.sceneScale = sceneScale
 
     def forward(self, images: torch.Tensor) -> dict[str, torch.Tensor]:
         frameCount, _, imageHeight, imageWidth = images.shape
@@ -78,7 +102,7 @@ class FakeVggtModel(torch.nn.Module):
         cameraCenterX = SYNTHETIC_CAMERA_STEP_METERS * torch.arange(frameCount, dtype=torch.float32)
         worldToCamera = torch.zeros(1, frameCount, 3, 4)
         worldToCamera[..., :3, :3] = torch.eye(3)
-        worldToCamera[0, :, 0, 3] = -cameraCenterX
+        worldToCamera[0, :, 0, 3] = -cameraCenterX * self.sceneScale
         poseEncoding = extri_intri_to_pose_encoding(worldToCamera, intrinsics, image_size_hw=(imageHeight, imageWidth))
         pixelColumns, pixelRows = torch.meshgrid(
             torch.arange(imageWidth, dtype=torch.float32), torch.arange(imageHeight, dtype=torch.float32), indexing="xy"
@@ -89,11 +113,11 @@ class FakeVggtModel(torch.nn.Module):
             cameraX.expand(frameCount, -1, -1) + cameraCenterX[:, None, None],
             cameraY.expand(frameCount, -1, -1),
             torch.full((frameCount, imageHeight, imageWidth), SYNTHETIC_DEPTH_METERS),
-        ], dim=-1)[None]
+        ], dim=-1)[None] * self.sceneScale
         confidence = torch.full((1, frameCount, imageHeight, imageWidth), 2.0)
         return {
             "pose_enc": poseEncoding,
-            "depth": torch.full((1, frameCount, imageHeight, imageWidth, 1), SYNTHETIC_DEPTH_METERS),
+            "depth": torch.full((1, frameCount, imageHeight, imageWidth, 1), SYNTHETIC_DEPTH_METERS * self.sceneScale),
             "depth_conf": confidence,
             "world_points": worldPoints,
             "world_points_conf": confidence.clone(),

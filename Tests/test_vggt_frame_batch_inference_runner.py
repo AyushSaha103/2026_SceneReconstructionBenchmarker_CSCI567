@@ -11,7 +11,13 @@ from Helpers.replica_cad_parallax_set_reader import ReplicaCadParallaxSetReader
 from Helpers.vggt_batch_scene_reconstructor import VggtBatchSceneReconstructor
 from Helpers.vggt_frame_batch_inference_runner import VggtFrameBatchInferenceRunner
 from Helpers.vggt_reconstruction_evaluator import VggtReconstructionEvaluator
-from Tests.parallax_set_fixture import FakeVggtModel, writeSyntheticParallaxSet
+from Tests.parallax_set_fixture import (
+    FAKE_VGGT_FOCAL_LENGTH_PIXELS,
+    VGGT_NATIVE_HEIGHT,
+    VGGT_NATIVE_WIDTH,
+    FakeVggtModel,
+    writeSyntheticParallaxSet,
+)
 
 PREPROCESSED_HEIGHT, PREPROCESSED_WIDTH = 392, 518
 
@@ -104,17 +110,27 @@ class VggtFrameBatchInferenceRunnerTest(unittest.TestCase):
 
     def testPredictionsAreAcceptedByTheVggtEvaluator(self) -> None:
         frameIndexBatches = [[0, 1, 2, 3]]
-        predictionBatches = self.runFakeInference(frameIndexBatches)
-        outputDirectory = Path(self.temporaryDirectory.name) / "Outputs" / "V99" / "baseline_0300mm"
+        nativeSetDirectory = Path(self.temporaryDirectory.name) / "V98" / "baseline_0300mm"
+        writeSyntheticParallaxSet(
+            nativeSetDirectory,
+            frameCount=4,
+            imageWidth=VGGT_NATIVE_WIDTH,
+            imageHeight=VGGT_NATIVE_HEIGHT,
+            focalLengthPixels=FAKE_VGGT_FOCAL_LENGTH_PIXELS,
+        )
+        predictionBatches = VggtFrameBatchInferenceRunner.runVggtInferenceOnFrameBatches(
+            frameIndexBatches, str(nativeSetDirectory), self.fakeVggtModel
+        )
+        outputDirectory = Path(self.temporaryDirectory.name) / "Outputs" / "V98" / "baseline_0300mm"
         evaluationManifestPath = ReplicaCadParallaxSetReader.writeEvaluationManifest(
-            str(self.setDirectory), str(outputDirectory), frameIndexBatches[0][0]
+            str(nativeSetDirectory), str(outputDirectory), frameIndexBatches[0]
         )
         evaluationResult = VggtReconstructionEvaluator.evaluateVggtPredictionBatches(
             frameIndexBatches, evaluationManifestPath, predictionBatches, str(outputDirectory)
         )
         self.assertTrue((outputDirectory / "metrics.csv").is_file())
         metricRow = evaluationResult["metricRows"][0]
-        self.assertEqual(metricRow["sceneId"], "V99_baseline_0300mm")
+        self.assertEqual(metricRow["sceneId"], "V98_baseline_0300mm")
         self.assertIn("point cloud file", metricRow["referenceDescription"])
         self.assertTrue(np.isfinite(metricRow["filteredSymmetricChamferDistance"]))
 

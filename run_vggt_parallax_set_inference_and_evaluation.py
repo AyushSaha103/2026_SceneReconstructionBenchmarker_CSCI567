@@ -47,7 +47,7 @@ def runVggtParallaxSetInferenceAndEvaluation() -> None:
             print(f"Batch {batchIndex}: forward {predictionBatch['forwardSeconds']:.1f}s, saved {keptPointCount} points to {plyFilePath}")
         # The evaluator scores every batch against one reference, expressed in the first batch's first camera frame.
         evaluationManifestPath = ReplicaCadParallaxSetReader.writeEvaluationManifest(
-            setDirectoryPath, str(setOutputDirectory), FRAME_INDEX_BATCHES[0][0]
+            setDirectoryPath, str(setOutputDirectory), FRAME_INDEX_BATCHES[0]
         )
         evaluationResult = VggtReconstructionEvaluator.evaluateVggtPredictionBatches(
             FRAME_INDEX_BATCHES, evaluationManifestPath, predictionBatches, str(setOutputDirectory)

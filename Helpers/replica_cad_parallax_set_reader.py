@@ -21,6 +21,9 @@ class ReplicaCadParallaxSetReader:
     x right, y down, z forward. K uses pixel-center coordinates, so cx = (width - 1) / 2.
     """
 
+    SHARED_REFERENCE_MASK_PIXEL_STRIDE = 4
+    STARTING_VIEW_FRAME_INDEX = 0
+
     @staticmethod
     def readSetManifest(setDirectoryPath: str) -> dict[str, Any]:
         """Return the set's manifest.json, or raise if the folder is not a parallax set."""
@@ -71,15 +74,46 @@ class ReplicaCadParallaxSetReader:
         return f"{setDirectory.parent.name}_{setDirectory.name}"
 
     @staticmethod
-    def writeEvaluationManifest(setDirectoryPath: str, outputDirectoryPath: str, firstFrameIndex: int) -> str:
-        """Write camera_intrinsics.json, evaluation_manifest.json and the reference cloud into outputDirectoryPath.
+    def readSharedRegionPixelMask(setDirectoryPath: str, frameIndices: list[int]) -> np.ndarray:
+        """Return a (S, H, W) bool mask of pixels in the view's shared region for frameIndices.
+
+        The shared region is what every frame of every baseline sees. Connor's
+        shared_reference_mask.npz, next to the set folders, marks it every 4th pixel on the
+        starting view, which is frame 0 of every set. Other frames get no shared pixels.
+        Without that file the mask is all False.
+        """
+        ReplicaCadParallaxSetReader._frameRecordsForIndices(setDirectoryPath, frameIndices)
+        setManifest = ReplicaCadParallaxSetReader.readSetManifest(setDirectoryPath)
+        pixelMask = np.zeros((len(frameIndices), int(setManifest["height"]), int(setManifest["width"])), dtype=bool)
+        sharedMaskPath = Path(setDirectoryPath).parent / "shared_reference_mask.npz"
+        if not sharedMaskPath.is_file():
+            return pixelMask
+        sharedGrid = np.load(sharedMaskPath)["mask"].astype(bool)
+        pixelStride = ReplicaCadParallaxSetReader.SHARED_REFERENCE_MASK_PIXEL_STRIDE
+        expectedGridShape = pixelMask[0, ::pixelStride, ::pixelStride].shape
+        if sharedGrid.shape != expectedGridShape:
+            raise ValueError(f"{sharedMaskPath} has grid {sharedGrid.shape}; every {pixelStride}th pixel of the set gives {expectedGridShape}")
+        for framePosition, frameIndex in enumerate(frameIndices):
+            if int(frameIndex) == ReplicaCadParallaxSetReader.STARTING_VIEW_FRAME_INDEX:
+                pixelMask[framePosition, ::pixelStride, ::pixelStride] = sharedGrid
+        return pixelMask
+
+    @staticmethod
+    def writeEvaluationManifest(setDirectoryPath: str, outputDirectoryPath: str, frameIndices: list[int]) -> str:
+        """Write the evaluation files for one batch of frameIndices into outputDirectoryPath and return the manifest path.
 
         These are the files VggtReconstructionEvaluator reads. VGGT puts its world frame at the
-        batch's first camera, so the reference is ground_truth_merged.ply moved into frame
-        firstFrameIndex's OpenCV camera frame (still meters). In Habitat's world frame the
-        evaluator's ICP starts too far from the true rotation and stalls. Nothing is written
-        into the set folder. Returns the manifest path.
+        batch's first camera, so ground truth is moved into the OpenCV camera frame of
+        frameIndices[0] (still meters). In Habitat's world frame the evaluator's ICP starts too
+        far from the true rotation and stalls. Files: camera_intrinsics.json,
+        reference_cloud_in_first_camera_frame.ply (ground_truth_merged.ply moved),
+        ground_truth_frames_in_first_camera_frame.npz (per-frame depth, cameras, K and the
+        shared-region pixel mask, for pixel-matched scoring), and evaluation_manifest.json.
+        Nothing is written into the set folder.
         """
+        frameIndices = [int(frameIndex) for frameIndex in frameIndices]
+        if len(frameIndices) == 0:
+            raise ValueError("frameIndices must name at least one frame")
         setDirectory = Path(setDirectoryPath).resolve()
         outputDirectory = Path(outputDirectoryPath)
         if outputDirectory.resolve() == setDirectory or setDirectory in outputDirectory.resolve().parents:
@@ -88,14 +122,24 @@ class ReplicaCadParallaxSetReader:
         groundTruthPointCloudPath = setDirectory / "ground_truth_merged.ply"
         if not groundTruthPointCloudPath.is_file():
             raise FileNotFoundError(f"Missing ground-truth cloud {groundTruthPointCloudPath}")
-        firstCameraToWorldMatrix = ReplicaCadParallaxSetReader.readGroundTruthCameras(setDirectoryPath, [firstFrameIndex])["cameraToWorldMatrices"][0]
+        groundTruthCameras = ReplicaCadParallaxSetReader.readGroundTruthCameras(setDirectoryPath, frameIndices)
+        firstCameraFromWorldMatrix = np.linalg.inv(groundTruthCameras["cameraToWorldMatrices"][0])
         intrinsicMatrix = np.asarray(setManifest["intrinsics"], dtype=np.float64)
         outputDirectory.mkdir(parents=True, exist_ok=True)
         referencePointCloud = o3d.io.read_point_cloud(str(groundTruthPointCloudPath))
-        referencePointCloud.transform(np.linalg.inv(firstCameraToWorldMatrix))
+        referencePointCloud.transform(firstCameraFromWorldMatrix)
         referencePointCloudPath = (outputDirectory / "reference_cloud_in_first_camera_frame.ply").resolve()
         if not o3d.io.write_point_cloud(str(referencePointCloudPath), referencePointCloud):
             raise RuntimeError(f"Open3D could not write {referencePointCloudPath}")
+        groundTruthFramesFileName = "ground_truth_frames_in_first_camera_frame.npz"
+        np.savez_compressed(
+            outputDirectory / groundTruthFramesFileName,
+            frameIndices=np.asarray(frameIndices, dtype=np.int64),
+            depthMaps=ReplicaCadParallaxSetReader.readGroundTruthDepthMaps(setDirectoryPath, frameIndices),
+            cameraToWorldMatrices=firstCameraFromWorldMatrix @ groundTruthCameras["cameraToWorldMatrices"],
+            intrinsicMatrix=groundTruthCameras["intrinsicMatrix"],
+            sharedRegionPixelMask=ReplicaCadParallaxSetReader.readSharedRegionPixelMask(setDirectoryPath, frameIndices),
+        )
         cameraIntrinsicsPayload = {
             "full_resolution": {
                 "width": int(setManifest["width"]),
@@ -112,8 +156,10 @@ class ReplicaCadParallaxSetReader:
             "sceneId": ReplicaCadParallaxSetReader.buildSceneId(setDirectoryPath),
             "cameraIntrinsicsFilePath": "camera_intrinsics.json",
             "referencePointCloudFilePath": str(referencePointCloudPath),
-            "referenceFrameIndex": int(firstFrameIndex),
+            "referenceFrameIndex": frameIndices[0],
+            "groundTruthFramesFilePath": groundTruthFramesFileName,
             "groundTruthPointCloudFilePath": str(groundTruthPointCloudPath),
+            "seriesId": setManifest.get("viewId"),
             "viewId": setManifest.get("viewId"),
             "scene": setManifest.get("scene"),
             "baselineMeters": setManifest.get("baselineMeters"),
