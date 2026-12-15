@@ -83,15 +83,18 @@ def writeSyntheticParallaxSet(
 class FakeVggtModel(torch.nn.Module):
     """Return VGGT-shaped outputs for a known scene: batch camera i at x = 0.1 * i, every pixel 2 m deep.
 
-    sceneScale multiplies every length, like VGGT's own arbitrary units.
+    sceneScale multiplies every length, like VGGT's own arbitrary units. outlierFraction of the
+    image rows, from the top, are predicted three times too far away.
     """
 
     HORIZONTAL_FIELD_OF_VIEW_RADIANS = FAKE_VGGT_HORIZONTAL_FIELD_OF_VIEW_RADIANS
+    OUTLIER_DEPTH_FACTOR = 3.0
 
-    def __init__(self, sceneScale: float = 1.0) -> None:
+    def __init__(self, sceneScale: float = 1.0, outlierFraction: float = 0.0) -> None:
         super().__init__()
         self.deviceAnchor = torch.nn.Parameter(torch.zeros(1))
         self.sceneScale = sceneScale
+        self.outlierFraction = outlierFraction
 
     def forward(self, images: torch.Tensor) -> dict[str, torch.Tensor]:
         frameCount, _, imageHeight, imageWidth = images.shape
@@ -114,10 +117,19 @@ class FakeVggtModel(torch.nn.Module):
             cameraY.expand(frameCount, -1, -1),
             torch.full((frameCount, imageHeight, imageWidth), SYNTHETIC_DEPTH_METERS),
         ], dim=-1)[None] * self.sceneScale
+        depth = torch.full((1, frameCount, imageHeight, imageWidth, 1), SYNTHETIC_DEPTH_METERS * self.sceneScale)
+        outlierRowCount = int(round(imageHeight * self.outlierFraction))
+        if outlierRowCount > 0:
+            depth[:, :, :outlierRowCount] *= self.OUTLIER_DEPTH_FACTOR
+            cameraCenters = torch.zeros(frameCount, 1, 1, 3)
+            cameraCenters[:, 0, 0, 0] = cameraCenterX * self.sceneScale
+            worldPoints[0, :, :outlierRowCount] = cameraCenters + self.OUTLIER_DEPTH_FACTOR * (
+                worldPoints[0, :, :outlierRowCount] - cameraCenters
+            )
         confidence = torch.full((1, frameCount, imageHeight, imageWidth), 2.0)
         return {
             "pose_enc": poseEncoding,
-            "depth": torch.full((1, frameCount, imageHeight, imageWidth, 1), SYNTHETIC_DEPTH_METERS * self.sceneScale),
+            "depth": depth,
             "depth_conf": confidence,
             "world_points": worldPoints,
             "world_points_conf": confidence.clone(),

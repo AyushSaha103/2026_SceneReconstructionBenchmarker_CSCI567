@@ -80,6 +80,16 @@ class VggtReconstructionEvaluatorGroundTruthTest(unittest.TestCase):
         self.assertAlmostEqual(metricRow["baselineMeters"], 0.3)
         self.assertLess(metricRow["filteredMedianAccuracyDistance"], 0.05)
 
+    def testBadlyPredictedPixelsDoNotPullTheAlignment(self) -> None:
+        # 15% of pixels three times too far away, like a window or a far wall VGGT gets wrong.
+        metricRow, _ = self.evaluateSet(self.writeNativeSet("V99/baseline_0300mm"), FakeVggtModel(sceneScale=0.5, outlierFraction=0.15))
+        self.assertAlmostEqual(metricRow["alignmentScale"], 2.0, places=3)
+        self.assertLess(metricRow["depthCameraMedianPointErrorMeters"], 1e-4)
+        self.assertLess(metricRow["pointMapMedianPointErrorMeters"], 1e-4)
+        self.assertLess(metricRow["cameraCenterMeanErrorMeters"], 5e-3)
+        # The wrong pixels still count against VGGT: AbsRel is about 0.15 * (3 - 1).
+        self.assertAlmostEqual(metricRow["depthAbsoluteRelativeError"], 0.3, delta=0.01)
+
     def testGroundTruthFramesMustMatchTheBatchFrames(self) -> None:
         setDirectory = self.writeNativeSet("V99/baseline_0300mm")
         with self.assertRaisesRegex(ValueError, "do not match"):

@@ -64,6 +64,10 @@ class VggtReconstructionEvaluator:
     DISTANCE_SAMPLE_COUNT = 1200
     ICP_ITERATION_COUNT = 12
     ICP_INLIER_PERCENTILE = 80.0
+    PIXEL_MATCHED_ALIGNMENT_KEEP_FRACTION = 0.8
+    PIXEL_MATCHED_ALIGNMENT_REFIT_COUNT = 5
+    PIXEL_MATCHED_RANSAC_PAIR_COUNT = 100000
+    PIXEL_MATCHED_RANSAC_INLIER_DIAGONAL_FRACTION = 0.02
     RANDOM_SEED = 0
 
     METRIC_CURVES = (
@@ -1147,7 +1151,90 @@ class VggtReconstructionEvaluator:
     def _estimatePixelMatchedSimilarityTransform(
         sourcePoints: np.ndarray, referencePoints: np.ndarray
     ) -> np.ndarray:
-        """Open3D's Umeyama fit (scale, rotation, translation) between point pairs that share a pixel."""
+        """Robust similarity fit between point pairs that share a pixel.
+
+        Open3D RANSAC over the pairs gives the starting alignment; then Open3D's Umeyama fit is
+        refit PIXEL_MATCHED_ALIGNMENT_REFIT_COUNT times on the pairs whose residuals are in the
+        best PIXEL_MATCHED_ALIGNMENT_KEEP_FRACTION. A plain least-squares fit is pulled toward
+        badly predicted regions (windows, far walls), which sit far away and weigh heavily.
+        """
+        similarityTransform = (
+            VggtReconstructionEvaluator._initialSimilarityTransformWithOpen3dRansac(
+                sourcePoints, referencePoints
+            )
+        )
+        for _refitIndex in range(
+            VggtReconstructionEvaluator.PIXEL_MATCHED_ALIGNMENT_REFIT_COUNT
+        ):
+            residualDistances = np.linalg.norm(
+                VggtReconstructionEvaluator._applySimilarityTransform(
+                    sourcePoints, similarityTransform
+                )
+                - referencePoints,
+                axis=1,
+            )
+            keptPairMask = residualDistances <= np.quantile(
+                residualDistances,
+                VggtReconstructionEvaluator.PIXEL_MATCHED_ALIGNMENT_KEEP_FRACTION,
+            )
+            similarityTransform = (
+                VggtReconstructionEvaluator._fitUmeyamaSimilarityTransformWithOpen3d(
+                    sourcePoints[keptPairMask], referencePoints[keptPairMask]
+                )
+            )
+        return similarityTransform
+
+    @staticmethod
+    def _initialSimilarityTransformWithOpen3dRansac(
+        sourcePoints: np.ndarray, referencePoints: np.ndarray
+    ) -> np.ndarray:
+        """Open3D RANSAC over a seeded sample of same-pixel pairs, so a wrong region cannot capture the start."""
+        randomGenerator = np.random.default_rng(VggtReconstructionEvaluator.RANDOM_SEED)
+        sampledPairIndices = randomGenerator.choice(
+            sourcePoints.shape[0],
+            min(
+                sourcePoints.shape[0],
+                VggtReconstructionEvaluator.PIXEL_MATCHED_RANSAC_PAIR_COUNT,
+            ),
+            replace=False,
+        )
+        inlierDistance = (
+            VggtReconstructionEvaluator.PIXEL_MATCHED_RANSAC_INLIER_DIAGONAL_FRACTION
+            * VggtReconstructionEvaluator._boundingDiagonal(referencePoints)
+        )
+        pairIndices = np.arange(sampledPairIndices.shape[0], dtype=np.int32)
+        o3d.utility.random.seed(VggtReconstructionEvaluator.RANDOM_SEED)
+        ransacResult = o3d.pipelines.registration.registration_ransac_based_on_correspondence(
+            o3d.geometry.PointCloud(
+                o3d.utility.Vector3dVector(
+                    sourcePoints[sampledPairIndices].astype(np.float64)
+                )
+            ),
+            o3d.geometry.PointCloud(
+                o3d.utility.Vector3dVector(
+                    referencePoints[sampledPairIndices].astype(np.float64)
+                )
+            ),
+            o3d.utility.Vector2iVector(np.column_stack([pairIndices, pairIndices])),
+            inlierDistance,
+            o3d.pipelines.registration.TransformationEstimationPointToPoint(
+                with_scaling=True
+            ),
+            3,
+            [],
+            o3d.pipelines.registration.RANSACConvergenceCriteria(100000, 0.999),
+        )
+        if ransacResult.fitness <= 0.0:
+            return VggtReconstructionEvaluator._fitUmeyamaSimilarityTransformWithOpen3d(
+                sourcePoints, referencePoints
+            )
+        return np.asarray(ransacResult.transformation, dtype=np.float64)
+
+    @staticmethod
+    def _fitUmeyamaSimilarityTransformWithOpen3d(
+        sourcePoints: np.ndarray, referencePoints: np.ndarray
+    ) -> np.ndarray:
+        """Open3D's Umeyama fit (scale, rotation, translation) between paired points."""
         pairIndices = np.arange(sourcePoints.shape[0], dtype=np.int32)
         return np.asarray(
             o3d.pipelines.registration.TransformationEstimationPointToPoint(
