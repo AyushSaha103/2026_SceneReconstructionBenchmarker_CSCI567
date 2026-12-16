@@ -114,7 +114,7 @@ class ExperimentIntegrationTest(unittest.TestCase):
         cls.temporary.cleanup()
 
     def testGpuStageResumeCpuScoringAndPairedReport(self):
-        from Dust3r_baseline.run import infer_part, evaluate_part
+        from Dust3r_baseline.run import infer_part, evaluate_part, PAIR_GRAPH
         from Dust3r_baseline.report import write_reports
         from Helpers.vggt_anchor_reconstruction_evaluator import VggtAnchorReconstructionEvaluator as Scorer
         from export_vggt_full_experiment import exportResultPackage
@@ -129,6 +129,9 @@ class ExperimentIntegrationTest(unittest.TestCase):
                  patch.object(Scorer, "scoreAnchorPrediction", side_effect=AssertionError("GPU stage must not score")):
                 first = infer_part(**arguments, reconstruct_fn=lambda paths, model: (plane_prediction(), timings))
                 self.assertTrue(first["inferenceComplete"])
+                config = read_json(part / "run_manifest.json")["configuration"]
+                self.assertEqual(config["pairGraph"], PAIR_GRAPH)
+                self.assertTrue(config["symmetrizePairs"])
                 self.assertFalse(list(part.glob("cases/*/metrics.json")))
                 def must_not_reconstruct(*args):
                     raise AssertionError("Resume must reuse predictions")
@@ -214,6 +217,11 @@ class OfficialUpstreamTest(unittest.TestCase):
         from dust3r.utils.image import load_images, _resize_pil_image
         from dust3r.cloud_opt import global_aligner, GlobalAlignerMode
         from dust3r.image_pairs import make_pairs
+        from Dust3r_baseline.run import PAIR_GRAPH
+        pairs = make_pairs([{"idx": i} for i in range(10)], scene_graph=PAIR_GRAPH, symmetrize=True)
+        self.assertEqual(len(pairs), 18)
+        self.assertEqual({(a["idx"], b["idx"]) for a, b in pairs},
+                         {(0, i) for i in range(1, 10)} | {(i, 0) for i in range(1, 10)})
         with tempfile.TemporaryDirectory() as temporary:
             # Coordinate-colored image verifies actual upstream crop and resize dimensions.
             image = Image.fromarray(np.random.default_rng(0).integers(0, 256, (392, 518, 3), dtype=np.uint8))
@@ -229,7 +237,7 @@ class OfficialUpstreamTest(unittest.TestCase):
         points = np.stack(((x-width/2)*2/focal, (y-height/2)*2/focal, np.full_like(x, 2.)), axis=-1)
         images = [{"idx": i, "img": torch.zeros(1, 3, height, width), "true_shape": np.array([[height, width]]),
                    "instance": str(i)} for i in range(3)]
-        pairs = make_pairs(images, scene_graph="complete", symmetrize=True)
+        pairs = make_pairs(images, scene_graph=PAIR_GRAPH, symmetrize=True)
         # Exercise the real network/inference API with a tiny random model, not downloaded weights.
         from dust3r.model import AsymmetricCroCo3DStereo
         from dust3r.inference import inference
@@ -237,7 +245,7 @@ class OfficialUpstreamTest(unittest.TestCase):
                                            enc_depth=1, enc_num_heads=4, dec_embed_dim=32,
                                            dec_depth=1, dec_num_heads=4, head_type="linear", pos_embed="RoPE100").eval()
         network_output = inference(pairs, tiny_model, "cpu", batch_size=1, verbose=False)
-        self.assertEqual(tuple(network_output["pred1"]["pts3d"].shape), (6, height, width, 3))
+        self.assertEqual(tuple(network_output["pred1"]["pts3d"].shape), (len(pairs), height, width, 3))
         self.assertFalse(network_output["pred1"]["pts3d"].requires_grad)
         first, second, p1, p2 = [], [], [], []
         for a, b in pairs:
@@ -248,8 +256,8 @@ class OfficialUpstreamTest(unittest.TestCase):
             other[..., 0] += (b["idx"] - a["idx"]) * .1
             p2.append(other)
         output = {"view1": {"idx": first}, "view2": {"idx": second},
-                  "pred1": {"pts3d": torch.tensor(np.array(p1), dtype=torch.float32), "conf": torch.full((6,height,width), 3.)},
-                  "pred2": {"pts3d_in_other_view": torch.tensor(np.array(p2), dtype=torch.float32), "conf": torch.full((6,height,width), 3.)}}
+                  "pred1": {"pts3d": torch.tensor(np.array(p1), dtype=torch.float32), "conf": torch.full((len(pairs),height,width), 3.)},
+                  "pred2": {"pts3d_in_other_view": torch.tensor(np.array(p2), dtype=torch.float32), "conf": torch.full((len(pairs),height,width), 3.)}}
         scene = global_aligner(output, device="cpu", mode=GlobalAlignerMode.PointCloudOptimizer, verbose=False)
         loss = scene.compute_global_alignment(init="mst", niter=3, schedule="cosine", lr=.01)
         self.assertTrue(np.isfinite(float(loss)))

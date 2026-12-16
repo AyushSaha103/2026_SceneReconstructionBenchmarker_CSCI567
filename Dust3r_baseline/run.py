@@ -20,6 +20,8 @@ from Dust3r_baseline.common import (
 )
 from Dust3r_baseline.geometry import PROTOCOL, common_target, crop_description, image_transform, restore_original_grid
 
+PAIR_GRAPH = "oneref-0"
+
 
 def reconstruct(image_paths, model):
     """Thin wrapper around the official README recipe, without GT or filtering."""
@@ -38,7 +40,7 @@ def reconstruct(image_paths, model):
     expected_shape = image_transform(518, 392)[1]
     if len(images) != 10 or any(tuple(image["img"].shape[-2:]) != expected_shape for image in images):
         raise ValueError("Expected ten images on the pinned upstream 512x384 model grid")
-    pairs = make_pairs(images, scene_graph="complete", prefilter=None, symmetrize=True)
+    pairs = make_pairs(images, scene_graph=PAIR_GRAPH, prefilter=None, symmetrize=True)
     torch.cuda.synchronize()
     torch.cuda.reset_peak_memory_stats()
     started = time.perf_counter()
@@ -91,7 +93,7 @@ def infer_part(dataset, output_root, part_id, owner, upstream_root, model_dir, m
         "datasetManifestSha256": dataset.manifestHash,
         "assignmentsSha256": fingerprint(dataset.assignments), "planId": dataset.manifest["planId"],
         "preprocessing": crop_description(), "implementationSha256": source_hash(), "versions": versions(),
-        "networkPrecision": "float32_official_inference_no_amp", "pairGraph": "complete_symmetrized",
+        "networkPrecision": "float32_official_inference_no_amp", "pairGraph": PAIR_GRAPH, "symmetrizePairs": True,
         "pairBatchSize": 1, "optimizer": {"init": "mst", "niter": 300, "schedule": "cosine", "lr": 0.01},
         "seed": 0, "tf32": False, "confidenceFiltering": False, "knownCamerasOrDepth": False,
         "deviceName": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "synthetic-test",

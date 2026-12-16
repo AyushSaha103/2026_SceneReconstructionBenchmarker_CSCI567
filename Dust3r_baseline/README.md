@@ -43,7 +43,7 @@ STAGE = "inference"
 PILOT_ONLY = True
 PART_ID = 1
 OWNER_NAME = "Connor"
-RUN_NAME = "dust3r_part1_v1"
+RUN_NAME = "dust3r_part1_oneref_v1"
 ```
 
 Set `RGB_ZIP_PATH`, `GROUND_TRUTH_ZIP_PATH`, `RESULTS_ROOT`, and `VGGT_PART_ROOT` to your actual Drive paths. Example:
@@ -86,17 +86,19 @@ Here `complete` means this **one frozen slice**, not the full 1,490-case experim
 
 ## Reconstruction settings and provenance
 
-The recipe follows the official DUSt3R usage example:
+The recipe reuses the official DUSt3R pipeline, with its built-in reference-image pairing instead of the usage example's complete graph:
 
 - Model: `naver/DUSt3R_ViTLarge_BaseDecoder_512_dpt`.
 - Model revision: `61c57447d7b0adc8a1a30b2b0adec7a8935aa2a3`; download only `config.json` and `model.safetensors`.
 - DUSt3R source: `4c24a6ebf04809f2cfe59915e51779c8984aaa40`.
 - CroCo submodule: `d7de0705845239092414480bd829228723bf20de`.
-- Official size-512 preprocessing, all ten images, complete graph with symmetrization: **90 directed pairs**, pair batch size 1.
+- Official size-512 preprocessing, all ten images, `scene_graph="oneref-0"` with symmetrization: frame 00 is paired with each of frames 01–09 in both directions, giving **18 directed pairs**, pair batch size 1. Frames 01–09 are not paired with one another.
 - Official FP32 inference without added AMP; global optimization on GPU, MST initialization, 300 iterations, cosine learning-rate schedule, learning rate 0.01.
 - Seed 0, TF32 disabled. No GT initialization, confidence-based evaluation filtering, mesh export, TSDF, sky masking, or depth cleanup.
 
 Upstream confidence weighting inside global optimization is retained; only evaluation-time confidence filtering is disabled. The optional compiled RoPE CUDA kernel is not installed: upstream's PyTorch fallback keeps setup simple but may be slower. Measure the pilot before budgeting a full slice.
+
+The default run name is now `dust3r_part1_oneref_v1`. Use this new directory for reference-image pairing; do not reuse the previous `dust3r_part1_v1` all-pairs output directory. The existing identity checks reject mixed configurations. This reduces pair evaluations from 90 to 18; overall runtime and accuracy still need a pilot measurement.
 
 The manifest records source/config/weight hashes, dataset and assignment identity, versions, GPU name, and reconstruction settings. The pinned upstream checkout is checked for the expected revision and tracked changes. Resume rejects changed ownership/settings/input identity, including a different GPU class; choose the same accelerator when continuing a run so its timing records remain consistent. Checksummed corrupt predictions are reconstructed on the next GPU pass; CPU evaluation reports missing/corrupt arrays and never silently invokes a network.
 
@@ -134,7 +136,7 @@ The report computes same-anchor improvement versus its zero-translation conditio
 
 ### Timing
 
-`forwardSeconds` for DUSt3R times the **official pairwise inference function across all 90 pairs**, including its CPU result transfers, with CUDA synchronization. It excludes loading/preprocessing, global optimization, saving, and GT scoring. `globalAlignmentSeconds` includes optimizer construction/initialization and its 300 iterations. `reconstructionSeconds` is the sum of those two; extraction and disk time are excluded. `peakGpuMemoryBytes` records peak allocated CUDA memory during that reconstruction.
+`forwardSeconds` for DUSt3R times the **official pairwise inference function across all 18 directed pairs**, including its CPU result transfers, with CUDA synchronization. It excludes loading/preprocessing, global optimization, saving, and GT scoring. `globalAlignmentSeconds` includes optimizer construction/initialization and its 300 iterations. `reconstructionSeconds` is the sum of those two; extraction and disk time are excluded. `peakGpuMemoryBytes` records peak allocated CUDA memory during that reconstruction.
 
 VGGT retains its original forward timing; optimization/total-reconstruction fields are null because they were not recorded. Its timer includes a different transfer boundary, so these are labeled stage timings rather than a rigorously matched latency benchmark. Use matching hardware and separately instrument equivalent end-to-end boundaries before making paper claims about speed or dollars. No paid compute cost is measured automatically.
 
@@ -198,19 +200,19 @@ python prepare_full_experiment_data.py --rgb-archive /path/rgb.zip \
   --ground-truth-archive /path/ground_truth.zip --dataset-root /path/dataset --part 1
 
 python -m Dust3r_baseline.run --stage preflight --dataset-root /path/dataset \
-  --output-root /path/drive/dust3r_part1_v1 --part 1 --owner Connor \
+  --output-root /path/drive/dust3r_part1_oneref_v1 --part 1 --owner Connor \
   --max-anchors 1 --vggt-part-root /path/drive/anchor_eval_v1/part_1_of_4
 
 python -m Dust3r_baseline.run --stage inference --dataset-root /path/dataset \
-  --output-root /path/drive/dust3r_part1_v1 --part 1 --owner Connor \
+  --output-root /path/drive/dust3r_part1_oneref_v1 --part 1 --owner Connor \
   --max-anchors 1 --dust3r-root /path/pinned/dust3r --model-dir /path/pinned/model
 
 # On CPU: no upstream source/model/checkpoint arguments needed.
 python -m Dust3r_baseline.run --stage evaluation --dataset-root /path/dataset \
-  --output-root /path/drive/dust3r_part1_v1 --part 1 --owner Connor \
+  --output-root /path/drive/dust3r_part1_oneref_v1 --part 1 --owner Connor \
   --max-anchors 1 --vggt-part-root /path/drive/anchor_eval_v1/part_1_of_4
 
-python -m Dust3r_baseline.report --part-root /path/drive/dust3r_part1_v1/part_1_of_4 \
+python -m Dust3r_baseline.report --part-root /path/drive/dust3r_part1_oneref_v1/part_1_of_4 \
   --export --allow-incomplete-part
 ```
 
