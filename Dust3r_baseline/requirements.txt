@@ -1,0 +1,7 @@
+# Keep Colab's mutually compatible CUDA torch/torchvision. No custom CUDA build needed.
+# Reuse the numeric versions used by the VGGT experiment.
+-r ../requirements_full_experiment.txt
+roma==1.5.4
+opencv-python-headless==4.11.0.86
+trimesh==4.6.8
+tqdm==4.67.1
