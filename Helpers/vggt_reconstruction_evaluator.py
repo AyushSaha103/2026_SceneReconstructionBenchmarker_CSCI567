@@ -1746,7 +1746,7 @@ class VggtReconstructionEvaluator:
             1e-6,
         )
 
-        def pointTrace(plotPayload: dict[str, Any]) -> go.Scatter3d:
+        def buildResidualPointTrace(plotPayload: dict[str, Any]) -> go.Scatter3d:
             pointCoordinates = plotPayload["alignedPointCoordinates"]
             return go.Scatter3d(
                 x=pointCoordinates[:, 0],
@@ -1764,18 +1764,18 @@ class VggtReconstructionEvaluator:
                 name="predicted points",
             )
 
-        def arrowTrace(plotPayload: dict[str, Any]) -> go.Scatter3d:
-            arrowX, arrowY, arrowZ = [], [], []
+        def buildResidualArrowTrace(plotPayload: dict[str, Any]) -> go.Scatter3d:
+            arrowXCoordinates, arrowYCoordinates, arrowZCoordinates = [], [], []
             for arrowStart, arrowEnd in zip(
                 plotPayload["arrowStarts"], plotPayload["arrowEnds"]
             ):
-                arrowX.extend([arrowStart[0], arrowEnd[0], None])
-                arrowY.extend([arrowStart[1], arrowEnd[1], None])
-                arrowZ.extend([arrowStart[2], arrowEnd[2], None])
+                arrowXCoordinates.extend([arrowStart[0], arrowEnd[0], None])
+                arrowYCoordinates.extend([arrowStart[1], arrowEnd[1], None])
+                arrowZCoordinates.extend([arrowStart[2], arrowEnd[2], None])
             return go.Scatter3d(
-                x=arrowX,
-                y=arrowY,
-                z=arrowZ,
+                x=arrowXCoordinates,
+                y=arrowYCoordinates,
+                z=arrowZCoordinates,
                 mode="lines",
                 line={"color": "#c2410c", "width": 3},
                 name="toward reference",
@@ -1793,7 +1793,10 @@ class VggtReconstructionEvaluator:
             frames.append(
                 go.Frame(
                     name=frameLabel,
-                    data=[pointTrace(plotPayload), arrowTrace(plotPayload)],
+                    data=[
+                        buildResidualPointTrace(plotPayload),
+                        buildResidualArrowTrace(plotPayload),
+                    ],
                 )
             )
         interactiveFigure = go.Figure(data=frames[0].data, frames=frames)
@@ -2081,11 +2084,11 @@ class VggtReconstructionEvaluator:
     def _jsonReady(value: Any) -> Any:
         if isinstance(value, dict):
             return {
-                key: VggtReconstructionEvaluator._jsonReady(item)
-                for key, item in value.items()
+                fieldName: VggtReconstructionEvaluator._jsonReady(fieldValue)
+                for fieldName, fieldValue in value.items()
             }
         if isinstance(value, list):
-            return [VggtReconstructionEvaluator._jsonReady(item) for item in value]
+            return [VggtReconstructionEvaluator._jsonReady(listValue) for listValue in value]
         if isinstance(value, (np.floating, float)):
             number = float(value)
             return number if np.isfinite(number) else None

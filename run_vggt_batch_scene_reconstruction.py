@@ -71,7 +71,7 @@ def runVggtBatchSceneReconstruction() -> None:
     if not Path(MP4_VIDEO_PATH).exists():
         raise FileNotFoundError(f"Missing MP4 in {SCENE_DIR}. Place the scene video at {MP4_VIDEO_PATH}.")
 
-    sampledRgbFrames = ConstantIntervalVideoFrameSampler.sampleVideoFramesAtConstantInterval(MP4_VIDEO_PATH, TARGET_FPS)
+    sampledRgbFrames, _sampledFrameIndices = ConstantIntervalVideoFrameSampler.sampleVideoFramesAtConstantInterval(MP4_VIDEO_PATH, TARGET_FPS)
     rgbFrameBatches = ConstantIntervalVideoFrameSampler.groupFramesIntoConsecutiveBatches(sampledRgbFrames, BATCH_SIZE)
     print(f"Sampled {len(sampledRgbFrames)} RGB frames at {TARGET_FPS:g} FPS into {len(rgbFrameBatches)} batches of {BATCH_SIZE}.")
     if len(rgbFrameBatches) == 0:

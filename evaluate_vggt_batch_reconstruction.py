@@ -5,8 +5,6 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-import cv2
-import numpy as np
 import torch
 from vggt.models.vggt import VGGT
 
@@ -30,22 +28,6 @@ VGGT_MODEL_ID = "facebook/VGGT-1B"
 OUTPUT_DIRECTORY = BASE_DIR / "Outputs" / "vggt_evaluation"
 
 
-def frameStepForTargetFps(videoFilePath: str, targetFps: float) -> int:
-    """Match ConstantIntervalVideoFrameSampler: frameStep = max(1, round(nativeFps / targetFps))."""
-    if targetFps <= 0.0:
-        raise ValueError(f"targetFps must be positive, got {targetFps}")
-    videoCapture = cv2.VideoCapture(videoFilePath)
-    if not videoCapture.isOpened():
-        raise RuntimeError(f"Could not open video file: {videoFilePath}")
-    try:
-        nativeFps = float(videoCapture.get(cv2.CAP_PROP_FPS))
-    finally:
-        videoCapture.release()
-    if not np.isfinite(nativeFps) or nativeFps <= 0.0:
-        raise RuntimeError(f"Video has no valid FPS: {videoFilePath}")
-    return max(1, round(nativeFps / targetFps))
-
-
 def runVggtBatchReconstructionEvaluation() -> None:
     """Load VGGT once on CPU, time each batch, and write the evaluation folder."""
     if RECONSTRUCTED_BATCH_COUNT <= 0:
@@ -53,9 +35,7 @@ def runVggtBatchReconstructionEvaluation() -> None:
     if not Path(MP4_VIDEO_PATH).exists():
         raise FileNotFoundError(f"Missing MP4 in {SCENE_DIR}. Place the scene video at {MP4_VIDEO_PATH}.")
 
-    sampledRgbFrames = ConstantIntervalVideoFrameSampler.sampleVideoFramesAtConstantInterval(MP4_VIDEO_PATH, TARGET_FPS)
-    frameStep = frameStepForTargetFps(MP4_VIDEO_PATH, TARGET_FPS)
-    sampledFrameIndices = [sampledFrameOffset * frameStep for sampledFrameOffset in range(len(sampledRgbFrames))]
+    sampledRgbFrames, sampledFrameIndices = ConstantIntervalVideoFrameSampler.sampleVideoFramesAtConstantInterval(MP4_VIDEO_PATH, TARGET_FPS)
     rgbFrameBatches = ConstantIntervalVideoFrameSampler.groupFramesIntoConsecutiveBatches(sampledRgbFrames, BATCH_SIZE)
     frameIndexBatches = [
         sampledFrameIndices[startIndex:startIndex + BATCH_SIZE]

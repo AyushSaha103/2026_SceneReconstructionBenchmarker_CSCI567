@@ -103,12 +103,6 @@ class VggtBatchSceneReconstructor:
         return torch.stack(preprocessedFrames, dim=0)
 
     @staticmethod
-    def convertRgbFrameBatchToPointCloud(rgbFrameBatch: list[np.ndarray], vggtModel: Any) -> o3d.geometry.PointCloud:
-        """Run VGGT on rgbFrameBatch and return a colored world-frame Open3D point cloud."""
-        vggtOutputs = VggtBatchSceneReconstructor.runVggtInferenceOnFrameBatch(rgbFrameBatch, vggtModel)
-        return VggtBatchSceneReconstructor.buildColoredPointCloudFromVggtOutputs(vggtOutputs)
-
-    @staticmethod
     def buildColoredPointCloudFromVggtOutputs(vggtOutputs: dict[str, Any]) -> o3d.geometry.PointCloud:
         """Stack VGGT world_points into one colored point cloud, dropping non-finite points.
 
