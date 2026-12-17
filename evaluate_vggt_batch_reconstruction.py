@@ -1,4 +1,4 @@
-"""Time VGGT on constant-interval batches and write reconstruction metrics and figures."""
+"""Time VGGT on constant-interval batches and write Chamfer distances."""
 
 from __future__ import annotations
 
@@ -21,9 +21,6 @@ TARGET_FPS = 3.0
 BATCH_SIZE = 10
 RECONSTRUCTED_BATCH_COUNT = 2
 REFERENCE_BATCH_INDEX = 0
-# Fraction in [0, 1] from Connor's overlap clips. None leaves the column empty.
-# Re-running other clips into OUTPUT_DIRECTORY accumulates rows and redraws the curves.
-OVERLAP_FRACTION = None
 VGGT_MODEL_ID = "facebook/VGGT-1B"
 OUTPUT_DIRECTORY = BASE_DIR / "Outputs" / "vggt_evaluation"
 
@@ -55,28 +52,11 @@ def runVggtBatchReconstructionEvaluation() -> None:
     vggtPredictionBatches = []
     for batchIndex, rgbFrameBatch in enumerate(rgbFrameBatches):
         print(f"Running VGGT on batch {batchIndex} ({len(rgbFrameBatch)} frames)...")
-        preprocessStartedAt = time.perf_counter()
-        preprocessedFrameTensor = VggtBatchSceneReconstructor.preprocessRgbFrameBatchForVggt(rgbFrameBatch)
-        preprocessSeconds = time.perf_counter() - preprocessStartedAt
-        forwardStartedAt = time.perf_counter()
-        vggtOutputs = VggtBatchSceneReconstructor.runVggtForwardOnPreprocessedFrameTensor(preprocessedFrameTensor, vggtModel)
-        forwardSeconds = time.perf_counter() - forwardStartedAt
-        postprocessStartedAt = time.perf_counter()
-        pointCloud = VggtBatchSceneReconstructor.buildColoredPointCloudFromVggtOutputs(vggtOutputs)
-        cameraExtrinsicMatrices = VggtBatchSceneReconstructor.extractCameraExtrinsicMatrices(vggtOutputs)
-        postprocessSeconds = time.perf_counter() - postprocessStartedAt
-        print(
-            f"Batch {batchIndex}: {len(pointCloud.points)} finite colored points, "
-            f"{len(cameraExtrinsicMatrices)} poses, "
-            f"preprocess {preprocessSeconds:.2f}s, forward {forwardSeconds:.2f}s, postprocess {postprocessSeconds:.2f}s."
-        )
-        vggtPredictionBatches.append({
-            "vggtOutputs": vggtOutputs,
-            "preprocessSeconds": preprocessSeconds,
-            "forwardSeconds": forwardSeconds,
-            "postprocessSeconds": postprocessSeconds,
-            "overlapFraction": OVERLAP_FRACTION,
-        })
+        inferenceStartedAt = time.perf_counter()
+        vggtOutputs = VggtBatchSceneReconstructor.runVggtInferenceOnFrameBatch(rgbFrameBatch, vggtModel)
+        inferenceSeconds = time.perf_counter() - inferenceStartedAt
+        print(f"Batch {batchIndex}: inference {inferenceSeconds:.2f}s.")
+        vggtPredictionBatches.append({"vggtOutputs": vggtOutputs})
 
     evaluationResult = VggtReconstructionEvaluator.evaluateVggtPredictionBatches(
         frameIndexBatches,
@@ -85,7 +65,12 @@ def runVggtBatchReconstructionEvaluation() -> None:
         str(OUTPUT_DIRECTORY),
         referenceBatchIndex=REFERENCE_BATCH_INDEX,
     )
-    print(evaluationResult["resultsSummaryText"])
+    for metricRow in evaluationResult["metricRows"]:
+        batchRole = "reference" if metricRow["isReferenceIdentity"] else "scored"
+        print(
+            f"Batch {metricRow['batchIndex']} ({batchRole}): "
+            f"symmetric Chamfer {metricRow['symmetricChamferDistance']:.4g}"
+        )
     print(f"Wrote {evaluationResult['outputDirectoryPath']}")
 
 

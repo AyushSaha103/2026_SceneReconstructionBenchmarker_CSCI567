@@ -14,31 +14,9 @@ from torchvision.transforms import functional as visionTransforms
 class VggtBatchSceneReconstructor:
     """Run a loaded VGGT model on one RGB batch and read its world points and camera poses.
 
-    VGGT's forward pass (eval mode, no query points) returns these keys. Shapes use
-    B = 1 scene batch, S = frames in the batch, and H, W = the preprocessed image size
-    (width 518, height a multiple of 14). Axes are OpenCV: x right, y down, z forward.
-    Depth, points, and pose translation share one scene scale; that scale is not a
-    calibrated meter unit.
-
-    - pose_enc: float tensor [B, S, 9], last camera-head iteration. Layout
-      absT_quaR_FoV: [0:3] camera-from-world translation, [3:7] quaternion XYZW
-      (scalar last), [7] vertical FoV in radians, [8] horizontal FoV in radians.
-    - pose_enc_list: list of [B, S, 9] tensors, one per camera-head iteration.
-      pose_enc is the last entry.
-    - depth: float tensor [B, S, H, W, 1]. Per-pixel Z depth in each camera frame,
-      already exp-activated so every value is positive.
-    - depth_conf: float tensor [B, S, H, W]. Per-pixel depth confidence, already
-      exp(x)+1 activated, so values are greater than 1. Larger means more confident.
-    - world_points: float tensor [B, S, H, W, 3]. XYZ of each pixel in one shared
-      world frame (the same frame as pose_enc), already decoded from the inv_log head.
-    - world_points_conf: float tensor [B, S, H, W]. World-point confidence with the
-      same exp(x)+1 range as depth_conf.
-    - images: float tensor [B, S, 3, H, W] in [0, 1], RGB, stored only while the
-      model is in eval mode. These are the preprocessed inputs, aligned with depth
-      and world_points.
-
-    Intrinsics are not a forward-pass key. They are recovered from the two FoV
-    values with the principal point at the preprocessed image center, (W / 2, H / 2).
+    Axes are OpenCV: x right, y down, z forward. Depth, points, and pose translation
+    share one arbitrary scene scale. describeVggtOutputDictionary prints each returned
+    key with its shape and convention.
     """
 
     VGGT_PREPROCESS_IMAGE_SIZE = 518
@@ -125,13 +103,11 @@ class VggtBatchSceneReconstructor:
         flattenedColors = pointColors.reshape(-1, 3).astype(np.float64, copy=False)
         finitePointMask = np.isfinite(pointCoordinates).all(axis=1) & np.isfinite(flattenedColors).all(axis=1)
         finitePointCoordinates = pointCoordinates[finitePointMask]
-        finitePointColors = flattenedColors[finitePointMask]
-        if finitePointColors.size > 0 and finitePointColors.max() > 1.0:
-            finitePointColors = finitePointColors / 255.0
+        finitePointColors = np.clip(flattenedColors[finitePointMask], 0.0, 1.0)
 
         pointCloud = o3d.geometry.PointCloud()
         pointCloud.points = o3d.utility.Vector3dVector(finitePointCoordinates)
-        pointCloud.colors = o3d.utility.Vector3dVector(np.clip(finitePointColors, 0.0, 1.0))
+        pointCloud.colors = o3d.utility.Vector3dVector(finitePointColors)
         return pointCloud
 
     @staticmethod
@@ -152,11 +128,9 @@ class VggtBatchSceneReconstructor:
         if poseEncoding.ndim != 3 or poseEncoding.shape[-1] != 9:
             raise ValueError(f"pose_enc must have shape (B, S, 9) or (S, 9), got {tuple(poseEncoding.shape)}")
 
-        imageHeight, imageWidth = VggtBatchSceneReconstructor.readPreprocessedImageSizeFromVggtOutputs(vggtOutputs)
         cameraFromWorldExtrinsics, _cameraIntrinsics = pose_encoding_to_extri_intri(
             poseEncoding,
-            image_size_hw=(imageHeight, imageWidth),
-            build_intrinsics=True,
+            build_intrinsics=False,
         )
         if cameraFromWorldExtrinsics.shape[0] != 1:
             raise ValueError(f"Expected one scene in pose_enc, got batch size {cameraFromWorldExtrinsics.shape[0]}")
@@ -170,23 +144,6 @@ class VggtBatchSceneReconstructor:
             cameraToWorldMatrix[:3, 3] = -cameraFromWorldRotation.T @ cameraFromWorldTranslation
             cameraToWorldMatrices.append(cameraToWorldMatrix)
         return cameraToWorldMatrices
-
-    @staticmethod
-    def readPreprocessedImageSizeFromVggtOutputs(vggtOutputs: dict[str, Any]) -> tuple[int, int]:
-        """Return (height, width) of the tensors VGGT actually ran on."""
-        if "images" in vggtOutputs:
-            imageShape = tuple(vggtOutputs["images"].shape)
-            if len(imageShape) == 5:
-                return int(imageShape[-2]), int(imageShape[-1])
-            if len(imageShape) == 4:
-                return int(imageShape[-2]), int(imageShape[-1])
-        if "world_points" in vggtOutputs:
-            worldPointShape = tuple(vggtOutputs["world_points"].shape)
-            if len(worldPointShape) == 5:
-                return int(worldPointShape[2]), int(worldPointShape[3])
-            if len(worldPointShape) == 4:
-                return int(worldPointShape[1]), int(worldPointShape[2])
-        raise ValueError("VGGT outputs do not include images or world_points, so the preprocessed size is unknown")
 
     @staticmethod
     def describeVggtOutputDictionary(vggtOutputs: dict[str, Any]) -> str:
